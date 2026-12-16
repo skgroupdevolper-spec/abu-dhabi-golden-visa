@@ -25,7 +25,7 @@ export async function middleware(req: NextRequest) {
   const hidden = () => NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/page-not-found-x/`, req.url));
   if (pathname === '/_vg/' || pathname === '/_vg') {
     if (!(await gateTokenOk(url.searchParams.get('t')))) return hidden();
-    const res = new NextResponse(null, { status: 303, headers: { Location: '/api/vault-enter/?t=' + encodeURIComponent(await enterToken()) } });
+    const res = NextResponse.redirect(new URL('/api/vault-enter/?t=' + encodeURIComponent(await enterToken()), req.url), 303);
     res.cookies.set(VAULT_COOKIE, await gateCookieValue(), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
     res.headers.set('Cache-Control', 'no-store');
     return res;
