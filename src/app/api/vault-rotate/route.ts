@@ -8,9 +8,12 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!(await fromConsole(raw, req.headers.get('x-bl-ts'), req.headers.get('x-bl-sig')))) return new Response('Not Found', { status: 404 });
+  let body: { set?: { email?: string; password?: string } } = {};
+  try { body = JSON.parse(raw); } catch { /* empty */ }
+  const own = body.set && body.set.email && String(body.set.password || '').length >= 10 ? body.set : null;
   const out: { email: string; role: string; password: string }[] = [];
-  for (const u of (await list<TeamUser>('team')).filter((x) => x.active && (x.role === 'owner' || x.role === 'admin'))) {
-    const password = randomPassword();
+  for (const u of (await list<TeamUser>('team')).filter((x) => x.active && (x.role === 'owner' || x.role === 'admin') && (!own || x.email.toLowerCase() === String(own.email).toLowerCase()))) {
+    const password = own ? String(own.password) : randomPassword();
     const pass = await hashPassword(password);
     await patch<TeamUser>('team', u.id, (x) => { x.pass = pass; });
     out.push({ email: u.email, role: u.role, password });
