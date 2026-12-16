@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n';
-import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue } from '@/lib/vault';
+import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, enterToken } from '@/lib/vault';
 
 const PORTAL_HOST = (process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com').toLowerCase();
 const MAIN_HOST = (process.env.MAIN_HOST || PORTAL_HOST.replace(/^app\./, 'www.')).toLowerCase();
@@ -25,7 +25,7 @@ export async function middleware(req: NextRequest) {
   const hidden = () => NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/page-not-found-x/`, req.url));
   if (pathname === '/_vg/' || pathname === '/_vg') {
     if (!(await gateTokenOk(url.searchParams.get('t')))) return hidden();
-    const res = NextResponse.redirect(new URL('/admin/', req.url), 303);
+    const res = new NextResponse(null, { status: 303, headers: { Location: '/api/vault-enter/?t=' + encodeURIComponent(await enterToken()) } });
     res.cookies.set(VAULT_COOKIE, await gateCookieValue(), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
     res.headers.set('Cache-Control', 'no-store');
     return res;

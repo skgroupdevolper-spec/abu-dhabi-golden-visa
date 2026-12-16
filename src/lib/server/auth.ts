@@ -133,3 +133,6 @@ export async function endClientSession() {
   if (domain) jar.set(CLIENT_COOKIE, '', { path: '/', maxAge: 0, domain });
 }
 export async function currentClientId() { return (await readSigned<{ c: string }>(CLIENT_COOKIE))?.c ?? null; }
+
+/** the owner login kept in the server settings (if any): used when the security console opens the admin */
+export const envOwnerEmail = () => envUsers()[0]?.[0] || '';
