@@ -1,6 +1,25 @@
+import path from 'path';
+import os from 'os';
+import fs from 'fs';
 import { fileURLToPath } from 'node:url';
+
+// Link to the private security console: .vault-gate.json in the website user's home folder (never in git, kept across deploys).
+function vaultGate() {
+  for (const f of ['.vault-gate.json', path.join(os.homedir(), '.vault-gate.json')]) {
+    try {
+      const v = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (v.site && v.secret && v.url) return { VAULT_SITE_ID: String(v.site), VAULT_SECRET: String(v.secret), VAULT_URL: String(v.url) };
+    } catch {
+      /* not linked */
+    }
+  }
+  return {};
+}
+const VAULT = vaultGate();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { ...VAULT },
   trailingSlash: true,
   poweredByHeader: false,
   // Pages are rebuilt in the background; never let a cache keep an old copy for long.

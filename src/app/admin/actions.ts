@@ -1,4 +1,6 @@
 'use server';
+import { report as vaultReport } from '@/lib/vault';
+import { headers as reqHeaders } from 'next/headers';
 
 import { revalidatePath } from '@/lib/server/revalidate';
 import { redirect } from 'next/navigation';
@@ -37,7 +39,9 @@ export async function login(_: FormState, f: FormData): Promise<FormState & { ne
   const recent = (tries.get(email) || []).filter((x) => t - x < 15 * 60_000);
   if (recent.length >= 8) return { error: 'Too many attempts. Try again in 15 minutes.' };
   const who = await checkLogin(email, s(f, 'password', 200));
+  const ip = ((await reqHeaders()).get('cf-connecting-ip') || (await reqHeaders()).get('x-forwarded-for') || '').split(',')[0].trim();
   if (!who) {
+    void vaultReport({ type: 'admin_login_fail', title: 'Wrong admin password', ip, email: email.slice(0, 120) });
     tries.set(email, [...recent, t]);
     return { error: 'Email or password is not correct.' };
   }
@@ -49,6 +53,7 @@ export async function login(_: FormState, f: FormData): Promise<FormState & { ne
   }
   tries.delete(email);
   await startSession(who);
+  void vaultReport({ type: 'admin_login_ok', title: 'Admin signed in', detail: who.email, ip, email: who.email });
   redirect('/admin/');
 }
 export async function logout() {

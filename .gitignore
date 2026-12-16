@@ -8,3 +8,6 @@ next-env.d.ts
 data/
 npm-debug.log*
 .DS_Store
+
+# private link to the security console (server only)
+.vault-gate.json
