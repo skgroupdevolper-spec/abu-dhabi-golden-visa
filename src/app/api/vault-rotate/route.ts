@@ -1,6 +1,7 @@
 // The security console changes the team's admin passwords (every hour); the new ones go back to it encrypted.
 // (An owner login kept in the server settings is not changed here.)
 import { list, patch, hashPassword, type TeamUser } from '@/lib/server/collections';
+import { newEpoch } from '@/lib/server/auth';
 import { fromConsole, sealForConsole, randomPassword } from '@/lib/vault';
 
 export const dynamic = 'force-dynamic';
@@ -18,5 +19,6 @@ export async function POST(req: Request) {
     await patch<TeamUser>('team', u.id, (x) => { x.pass = pass; });
     out.push({ email: u.email, role: u.role, password });
   }
+  await newEpoch(randomPassword()); // every open admin is signed out now
   return new Response(JSON.stringify({ ok: true, sealed: await sealForConsole(out) }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }

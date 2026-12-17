@@ -2,7 +2,7 @@ import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { list, patch, verifyPassword, type Role, type TeamUser } from './collections';
+import { list, patch, replaceAll, verifyPassword, type Role, type TeamUser } from './collections';
 import { now } from './store';
 import { isPlaceholder, sessionSecret } from './secrets';
 import { readFileSync } from 'node:fs';
@@ -91,12 +91,17 @@ async function readSigned<T>(name: string): Promise<T | null> {
   }
 }
 
-export async function startSession(a: Admin) { await setSigned(COOKIE, { e: a.email }, 7); }
+/** changes each time the security console changes the passwords: every admin login made before it ends */
+const epoch = async () => (await list<{ k: string }>('vault-epoch'))[0]?.k || '';
+export async function newEpoch(k: string) { await replaceAll('vault-epoch', [{ k }]); }
+
+export async function startSession(a: Admin) { await setSigned(COOKIE, { e: a.email, k: await epoch() }, 7); }
 export async function endSession() { (await cookies()).delete(COOKIE); }
 
 export async function currentAdmin(): Promise<Admin | null> {
-  const d = await readSigned<{ e: string }>(COOKIE);
+  const d = await readSigned<{ e: string; k?: string }>(COOKIE);
   if (!d) return null;
+  if ((d.k || '') !== (await epoch())) return null; // the password was changed after this login
   if (envUsers().some(([u]) => u === d.e)) return { email: d.e, name: 'Owner', role: 'owner', env: true };
   const u = (await list<TeamUser>('team')).find((x) => x.email === d.e && x.active);
   return u ? { email: u.email, name: u.name, role: u.role, env: false, perms: u.perms } : null;
