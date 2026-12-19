@@ -118,7 +118,7 @@ export async function requireAdmin(roles?: Role[]) {
     const p = (await headers()).get('x-admin-path') || '';
     const sec = p.match(/^\/admin\/[^/]+\//)?.[0] ?? '/admin/';
     const free = ['/admin/', '/admin/profile/', '/admin/notifications/', '/admin/login/'];
-    if (p && !free.includes(sec) && !secs.includes(sec)) redirect('/admin/?denied=1');
+    if (p && !free.includes(sec) && !secs.some((x) => p.startsWith(x))) redirect('/admin/?denied=1');
     // A ticked section opens its own actions; outside it (dashboard, profile, unknown path) the role still decides.
     if (roles && !roles.includes(a.role) && (!p || free.includes(sec))) redirect('/admin/?denied=1');
     return a;

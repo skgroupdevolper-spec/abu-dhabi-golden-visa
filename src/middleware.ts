@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n';
-import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, enterToken } from '@/lib/vault';
+import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, enterToken, staffSig, staffSigOk } from '@/lib/vault';
 
 const PORTAL_HOST = (process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com').toLowerCase();
 const MAIN_HOST = (process.env.MAIN_HOST || PORTAL_HOST.replace(/^app\./, 'www.')).toLowerCase();
@@ -24,8 +24,12 @@ export async function middleware(req: NextRequest) {
   // else the admin does not exist (the normal "page not found").
   const hidden = () => NextResponse.rewrite(new URL(`/${DEFAULT_LOCALE}/page-not-found-x/`, req.url));
   if (pathname === '/_vg/' || pathname === '/_vg') {
-    if (!(await gateTokenOk(url.searchParams.get('t')))) return hidden();
-    const res = NextResponse.redirect(new URL('/api/vault-enter/?t=' + encodeURIComponent(await enterToken()), req.url), 303);
+    const gt = url.searchParams.get('t'), st = url.searchParams.get('s');
+    if (!(await gateTokenOk(gt))) return hidden();
+    // a staff member from the console: signed in as a limited team member, never as the owner
+    if (st && !(await staffSigOk('staff', gt, st, url.searchParams.get('ss')))) return hidden();
+    const et = await enterToken();
+    const res = NextResponse.redirect(new URL('/api/vault-enter/?t=' + encodeURIComponent(et) + (st ? '&s=' + st + '&ss=' + (await staffSig('enter-staff', et, st)) : ''), req.url), 303);
     res.cookies.set(VAULT_COOKIE, await gateCookieValue(), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
     res.headers.set('Cache-Control', 'no-store');
     return res;
