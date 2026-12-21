@@ -70,6 +70,8 @@ const nextConfig = {
         ['/abu-dhabi-golden-visa-for-real-estate-investors', '/golden-visa/property-investment/'],
         ['/golden-visa-in-abu-dhabi-via-property-investment', '/golden-visa/property-investment/'],
         ['/feed', '/feed.xml'],
+        ['/latest-news-blogs', '/blog/'],
+        ['/abu-dhabi-golden-visa-guide-2026', '/blog/abu-dhabi-golden-visa-complete-guide/'],
         ['/uae-virtual-work-residency-visa-through-icp', '/remote-work-visa/'],
         ['/category/abu-dhabi-golden-visa', '/golden-visa/'],
         ['/category/virtual-work-residency', '/remote-work-visa/'],
