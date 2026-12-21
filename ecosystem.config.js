@@ -12,7 +12,10 @@ module.exports = {
       script: 'node_modules/next/dist/bin/next',
       args: 'start',
       env: { NODE_ENV: 'production', PORT: process.env.PORT || 3000 },
-      max_memory_restart: '600M',
+      // The site holds 20 languages in memory and reaches about 1.1 GB; at 600M pm2 restarted it 2-3 times an hour
+      // and Google got 502 errors during each restart. The server has 32 GB.
+      node_args: '--max-old-space-size=1536',
+      max_memory_restart: '2000M',
     },
   ],
 };
