@@ -64,6 +64,12 @@ const nextConfig = {
       // Pages of the old website that Google still has: sent (301) to the matching new pages, so they are not lost.
       ...[
         ['/abu-dhabi-retirement-visa', '/retirement-visa/'],
+        ['/about-us', '/about/'],
+        ['/contact-us', '/contact/'],
+        ['/uae-virtual-work-residency-visa-icp', '/remote-work-visa/'],
+        ['/abu-dhabi-golden-visa-for-real-estate-investors', '/golden-visa/property-investment/'],
+        ['/golden-visa-in-abu-dhabi-via-property-investment', '/golden-visa/property-investment/'],
+        ['/feed', '/feed.xml'],
         ['/uae-virtual-work-residency-visa-through-icp', '/remote-work-visa/'],
         ['/category/abu-dhabi-golden-visa', '/golden-visa/'],
         ['/category/virtual-work-residency', '/remote-work-visa/'],

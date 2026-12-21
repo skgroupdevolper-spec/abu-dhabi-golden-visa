@@ -6,6 +6,8 @@ const PORTAL_HOST = (process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com').to
 const MAIN_HOST = (process.env.MAIN_HOST || PORTAL_HOST.replace(/^app\./, 'www.')).toLowerCase();
 // Pages of the client dashboard. Anything else asked on the dashboard address (terms, privacy,
 // blog, a service page…) belongs to the main website, so it is sent there.
+// Old WordPress files and feeds (except the main /feed/, which goes to the new feed) and spam download links.
+const OLD_JUNK = /^\/(wp-(content|includes|admin|json)(\/|$)|wp-[a-z-]+\.php$|xmlrpc\.php$|comments\/feed\/?$|(sites|filedownload\.ashx|fetch\.php|index\.jsp|default\.aspx|ProductPdf)(\/|$))|^\/(?!feed\/?$)[^?]*\/feed\/?$/i;
 const PORTAL_PAGES = new Set(['', 'account', 'apply', 'calendar', 'files', 'forgot', 'invoices', 'login', 'orders', 'quotes', 'register', 'requests', 'services', 'statement', 't', 'logout']);
 
 /**
@@ -19,6 +21,18 @@ export async function middleware(req: NextRequest) {
   const { pathname } = url;
 
   const first = pathname.split('/')[1];
+
+  // One address for Google: the bare domain sends every page to www (both used to answer, so pages were duplicates).
+  const bare = MAIN_HOST.replace(/^www\./, '');
+  if (host === bare && bare !== MAIN_HOST) {
+    return NextResponse.redirect(new URL(`https://${MAIN_HOST}${pathname}${url.search}`), 301);
+  }
+  // Leftovers of the old WordPress site and of spam links once planted on it: "gone" (410), so Google drops them for good.
+  if (OLD_JUNK.test(pathname)) {
+    return new NextResponse('Gone', { status: 410, headers: { 'Content-Type': 'text/plain', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=86400' } });
+  }
+  // Old WordPress search address (/?s=...) shows the home page under one address.
+  if (pathname === '/' && url.searchParams.has('s')) return NextResponse.redirect(new URL(`https://${MAIN_HOST}/`), 301);
 
   // Private admin: opened only from the security console (one-time link -> 12-hour browser pass). For everyone
   // else the admin does not exist (the normal "page not found").
@@ -71,5 +85,5 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Skip Next internals, the API, metadata routes and any file with an extension.
-  matcher: ['/((?!_next|api|sitemap\\.xml|robots\\.txt|icon\\.png|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)'],
+  matcher: ['/((?!_next|api|sitemap\\.xml|robots\\.txt|icon\\.png|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)', '/((?:wp-|xmlrpc|sites/|filedownload|fetch\\.php|index\\.jsp|default\\.aspx|ProductPdf).*)'],
 };

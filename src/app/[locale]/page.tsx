@@ -18,17 +18,21 @@ import { getBlock, getSecrets } from '@/lib/server/settings';
 import { mergeHero, type HomeHero } from '@/lib/home-hero';
 import { coinImg } from '@/components/BrandLogo';
 import { u } from '@/lib/ui';
+import { readJsonFile } from '@/lib/server/store';
 import { homeLayoutCss } from '@/lib/home-layout';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const seo = (await getSecrets()).seo;
   const ho = (await getOverrides())['/'] ?? {};
+  const loc = (isLocale(locale) ? locale : 'en') as Locale;
+  // The home title and description in the visitor's language (Google saw the English text on all 20 language homes).
+  globalThis.__ADGV_UI ??= await readJsonFile<Record<string, Record<string, string>>>('ui-translations.json', {});
   return pageMetadata(
     '/',
-    (isLocale(locale) ? locale : 'en') as Locale,
-    ho.seoTitle || seo.homeTitle || 'Abu Dhabi Golden Visa | 10-Year UAE Residency Consultants',
-    ho.meta || seo.homeMeta || 'Explore long-term UAE residency through property, business, professional and talent routes. Free eligibility check, cost calculator, family applications and VIP assistance.',
+    loc,
+    u(ho.seoTitle || seo.homeTitle || 'Abu Dhabi Golden Visa | 10-Year UAE Residency Consultants', loc),
+    u(ho.meta || seo.homeMeta || 'Explore long-term UAE residency through property, business, professional and talent routes. Free eligibility check, cost calculator, family applications and VIP assistance.', loc),
   );
 }
 
