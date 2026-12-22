@@ -26,6 +26,7 @@ import { ApplyWizard } from './ApplyWizard';
 import { SectionTabs } from './SectionTabs';
 import { DocChecklist } from './DocChecklist';
 import { SITE, waLink } from '@/lib/site';
+import { thumb } from '@/lib/cover';
 
 
 
@@ -324,7 +325,7 @@ export function PageView({ page, locale, translated, price, hidden = [], blocks,
                 <p className="eyebrow">{u('More articles', locale)}</p>
                 {more.slice(0, 5).map((m) => (
                   <L key={m.href} locale={locale} href={m.href} className="sp-item">
-                    {m.image && <img decoding="async" src={m.image} alt="" loading="lazy" />}
+                    {m.image && <img decoding="async" src={thumb(m.image, 256)} alt="" loading="lazy" />}
                     <span>{m.label && <small>{m.label}</small>}<b>{m.title}</b></span>
                   </L>
                 ))}

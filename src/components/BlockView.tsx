@@ -11,6 +11,7 @@ import { iconForText } from '@/lib/icon-match';
 import { Icon } from './Icon';
 import { L } from './L';
 import { designCss } from '@/lib/section-design';
+import { thumb } from '@/lib/cover';
 
 type Btn = { label?: string; href?: string };
 
@@ -69,7 +70,7 @@ function Inner({ b, locale, i, reviews }: { b: Block; locale: Locale; i: number;
           {H}{str(d.intro) && <p className="intro">{str(d.intro)}</p>}
           <div className={`bk-cards c${str(d.cols) || '3'}`}>
             {arr(d.items).map((c, k) => {
-              const inner = (<>{c.image ? <img decoding="async" src={c.image} alt={c.title} loading="lazy" className="bk-card-img" /> : <span className="ico"><Icon name={c.icon || iconForText(c.title, 'star')} /></span>}<h3>{c.title}</h3>{c.text && <p>{c.text}</p>}{c.href && <span className="go"><T>{"Learn more →"}</T></span>}</>);
+              const inner = (<>{c.image ? <img decoding="async" src={thumb(c.image, 640)} alt={c.title} loading="lazy" className="bk-card-img" /> : <span className="ico"><Icon name={c.icon || iconForText(c.title, 'star')} /></span>}<h3>{c.title}</h3>{c.text && <p>{c.text}</p>}{c.href && <span className="go"><T>{"Learn more →"}</T></span>}</>);
               return c.href ? <L key={k} locale={locale} href={c.href} className="card glass bk-card">{inner}</L> : <div key={k} className="card glass bk-card">{inner}</div>;
             })}
           </div>
