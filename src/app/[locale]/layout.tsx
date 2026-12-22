@@ -26,8 +26,8 @@ import { PriceFx } from '@/components/PriceFx';
 import { siteRates } from '@/lib/server/fx';
 import '../globals.css';
 
-const display = Instrument_Serif({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-display', display: 'swap' });
-const body = Manrope({ subsets: ['latin', 'latin-ext', 'cyrillic'], variable: '--font-body', display: 'swap' });
+const display = Instrument_Serif({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-display', display: 'swap', preload: false });
+const body = Manrope({ subsets: ['latin', 'latin-ext', 'cyrillic'], variable: '--font-body', display: 'swap', preload: false }); // only for letters Actay lacks (Cyrillic)
 const arabic = Noto_Naskh_Arabic({ subsets: ['arabic'], variable: '--font-arabic', display: 'swap' });
 
 // Pages are static for speed and refresh themselves at most every 60 seconds (and at once when the admin saves).

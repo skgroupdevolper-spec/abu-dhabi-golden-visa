@@ -1,3 +1,7 @@
+@font-face { font-family: 'Actay'; src: url(/fonts/Actay-Regular.woff2) format('woff2'); font-weight: 100 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Actay'; src: url(/fonts/Actay-RegularItalic.woff2) format('woff2'); font-weight: 100 600; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Actay Wide'; src: url(/fonts/ActayWide-Bold.woff2) format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Actay Wide'; src: url(/fonts/ActayWide-BoldItalic.woff2) format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 /* Abu Dhabi Golden Visa — white liquid glass over moving water, spec colours as accents.
    black #0D0D0D (text, footer, dark panels) · gold #D4AF37 · white #FFFFFF / warm white #F8F7F5. No blue, no red. */
 :root {
@@ -14,8 +18,9 @@
   --glass: rgba(255, 255, 255, 0.6);
   --glass-edge: rgba(255, 255, 255, 0.95);
   --shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.35);
-  --display: var(--font-display), 'Iowan Old Style', Georgia, serif;
-  --body: var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* the Brightlink fonts, as on brightlinkconsulting.ae: Actay Wide for titles, Actay for text */
+  --display: 'Actay Wide', 'Actay', var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --body: 'Actay', var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 28px;
   color-scheme: light;
 }
@@ -1916,3 +1921,18 @@ figure:not(.post-cover) { margin: 26px 0; }
 figure:not(.post-cover) > img { width: 100%; border-radius: 14px; }
 /* Articles fill the main column, the same width as the title card above them (75ch left them narrower). */
 .page-main .prose { max-width: none; }
+
+/* Brightlink fonts: titles in Actay Wide (bold, slightly tighter), text in Actay */
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
+
+/* Tables in articles: clear rows, gold header, and on phones they scroll sideways instead of squeezing the text */
+.prose table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 24px 0; font-size: 15.5px; line-height: 1.5; background: #fff; border: 1px solid #ecdcae; border-radius: 14px; overflow: hidden; }
+.prose th, .prose td { padding: 12px 14px; text-align: start; vertical-align: top; border-bottom: 1px solid #f1e6c6; }
+.prose th { background: linear-gradient(180deg, #fbf3dc, #f5e6bc); color: var(--navy); font-weight: 700; font-size: 14.5px; }
+.prose tbody tr:nth-child(even) td { background: #fffbf1; }
+.prose tbody tr:last-child td { border-bottom: 0; }
+.prose td:first-child { font-weight: 600; color: var(--navy); }
+@media (max-width: 760px) {
+  .prose table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: normal; }
+  .prose th, .prose td { min-width: 150px; }
+}
