@@ -117,7 +117,7 @@ export type CoverBrand = {
   colors: { gold: string; goldLight: string; ink: string; sand: string };
   logo?: Buffer | null; // full logo for the light area (top left)
   emblem?: Buffer | null; // round emblem for the ribbon
-  ribbon: string; // e.g. abudhabigoldenvisa.com
+  ribbon: string; // e.g. goldenvisaabudhabi.com
 };
 
 const FONT_DIR = path.join(process.cwd(), 'assets', 'fonts');

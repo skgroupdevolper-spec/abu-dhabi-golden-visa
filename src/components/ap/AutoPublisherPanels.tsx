@@ -467,7 +467,7 @@ export function ReviewTab() {
             {view.preview?.meta && (
               <div className="rounded-xl ring-1 ring-gray-200 p-3 text-sm">
                 <p className="text-[#1a0dab]">{view.preview.meta.seoTitle}</p>
-                <p className="text-xs text-emerald-700">abudhabigoldenvisa.com/blog/{view.preview.meta.slug}/</p>
+                <p className="text-xs text-emerald-700">goldenvisaabudhabi.com/blog/{view.preview.meta.slug}/</p>
                 <p className="text-xs text-gray-600">{view.preview.meta.metaDescription}</p>
               </div>
             )}

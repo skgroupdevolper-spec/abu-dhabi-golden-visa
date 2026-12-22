@@ -35,7 +35,7 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: '16mb',
       // Forms post through proxies (Codespaces preview, xCloud, the app. subdomain): allow these origins.
-      allowedOrigins: ['localhost:3000', '*.app.github.dev', '*.github.dev', 'abudhabigoldenvisa.com', '*.abudhabigoldenvisa.com', '*.1wp.site'],
+      allowedOrigins: ['localhost:3000', '*.app.github.dev', '*.github.dev', 'goldenvisaabudhabi.com', '*.goldenvisaabudhabi.com', 'abudhabigoldenvisa.com', '*.abudhabigoldenvisa.com', '*.1wp.site'],
     },
   },
   // Familiar client addresses (as in Odoo-style portals): /web/login and /my open the customer dashboard.

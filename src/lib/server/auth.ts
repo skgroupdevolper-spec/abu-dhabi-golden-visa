@@ -66,10 +66,10 @@ export async function checkLogin(email: string, password: string): Promise<Admin
   return null;
 }
 
-/** Shared parent domain (".abudhabigoldenvisa.com") so a client signed in on the portal is also recognised on the main site. */
+/** Shared parent domain (".goldenvisaabudhabi.com") so a client signed in on the portal is also recognised on the main site. */
 function sharedDomain(): string | undefined {
   if (process.env.CI || process.env.NODE_ENV !== 'production') return undefined;
-  const portal = (process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com').toLowerCase();
+  const portal = (process.env.PORTAL_HOST || 'app.goldenvisaabudhabi.com').toLowerCase();
   const parts = portal.split('.');
   return parts.length >= 3 && !/localhost|\d+$/.test(portal) ? '.' + parts.slice(1).join('.') : undefined;
 }

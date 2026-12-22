@@ -120,7 +120,7 @@ export async function testWhatsApp(_: St, f: FormData): Promise<St> {
   // "new message" template, exactly like a real client update (this also tests billing on Meta).
   const tpl = f.get('mode') === 'template';
   const r = tpl
-    ? await sendWa(to, 'message', { name: 'there', ref: 'TEST', text, link: 'https://app.abudhabigoldenvisa.com/' }, { force: true })
+    ? await sendWa(to, 'message', { name: 'there', ref: 'TEST', text, link: 'https://app.goldenvisaabudhabi.com/' }, { force: true })
     : await sendWa(to, 'message', {}, { force: true, text });
   return r.ok ? { ok: `Sent to ${to}${tpl ? ' (template)' : ''}. Check the Message log for “Delivered”.` } : { error: `Not sent: ${r.error}` };
 }

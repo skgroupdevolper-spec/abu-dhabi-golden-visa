@@ -5,7 +5,7 @@ import { autoLog } from './log';
 import { isFakeAi } from './ai';
 import { keywordIntent, normalize, scoreKeyword, terms } from './text';
 
-const UA = 'Mozilla/5.0 (compatible; AbuDhabiGoldenVisa-Publisher/1.0; +https://www.abudhabigoldenvisa.com)';
+const UA = 'Mozilla/5.0 (compatible; AbuDhabiGoldenVisa-Publisher/1.0; +https://www.goldenvisaabudhabi.com)';
 const CACHE_MS = 6 * 3_600_000;
 
 type CacheEntry = { at: number; body: string };

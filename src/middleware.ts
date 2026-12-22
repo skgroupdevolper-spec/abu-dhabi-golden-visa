@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n';
 import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, enterToken, staffSig, staffSigOk } from '@/lib/vault';
 
-const PORTAL_HOST = (process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com').toLowerCase();
+const PORTAL_HOST = (process.env.PORTAL_HOST || 'app.goldenvisaabudhabi.com').toLowerCase();
 const MAIN_HOST = (process.env.MAIN_HOST || PORTAL_HOST.replace(/^app\./, 'www.')).toLowerCase();
 // Pages of the client dashboard. Anything else asked on the dashboard address (terms, privacy,
 // blog, a service page…) belongs to the main website, so it is sent there.

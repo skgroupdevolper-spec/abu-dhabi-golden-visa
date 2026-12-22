@@ -16,7 +16,7 @@ export async function submitAll(): Promise<St> {
   const paths = ['/', ...PAGES.map((p) => p.path), ...customs.filter((c) => !c.noindex && !c.hidden).map((c) => c.path), ...cats.map((c) => `/blog/category/${c.slug}/`), ...posts.map((p) => `/blog/${p.slug}/`)];
   try {
     const r = await pingIndexNow(paths);
-    if (!r.count) return { error: 'Instant indexing works on the live domain (https://www.abudhabigoldenvisa.com), not on the preview.' };
+    if (!r.count) return { error: 'Instant indexing works on the live domain (https://www.goldenvisaabudhabi.com), not on the preview.' };
     return r.ok ? { ok: `Sent ${r.count} addresses (all languages) to Bing, Yandex, Seznam and Naver. Google reads your sitemap.` } : { error: `The search engines answered ${r.status}. Try again later.` };
   } catch (e) { return { error: (e as Error).message }; }
 }

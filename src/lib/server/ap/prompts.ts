@@ -3,7 +3,7 @@ import { prisma } from './shim/db';
 import { getSetting } from './shim/settings';
 import { AutoConfig } from './config';
 
-const SITE = 'Abu Dhabi Golden Visa (www.abudhabigoldenvisa.com), a UAE Golden Visa consultancy run by Brightlink Management Consultancy LLC, Business Bay, Dubai';
+const SITE = 'Abu Dhabi Golden Visa (www.goldenvisaabudhabi.com), a UAE Golden Visa consultancy run by Brightlink Management Consultancy LLC, Business Bay, Dubai';
 
 export function monthYear(d = new Date()) {
   return d.toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' });

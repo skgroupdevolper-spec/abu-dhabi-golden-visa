@@ -22,7 +22,7 @@ export async function GET() {
     main ? `TEL;TYPE=CELL,VOICE,pref:+${main}` : '',
     auto && auto !== main ? `TEL;TYPE=WORK,VOICE:+${auto}` : '',
     site.email ? `EMAIL;TYPE=WORK:${site.email}` : '',
-    'URL:https://www.abudhabigoldenvisa.com/',
+    'URL:https://www.goldenvisaabudhabi.com/',
     'END:VCARD',
   ].filter(Boolean);
   return new Response(lines.join('\r\n') + '\r\n', { headers: { 'Content-Type': 'text/vcard; charset=utf-8', 'Content-Disposition': 'attachment; filename="Brightlink.vcf"', 'Cache-Control': 'no-store' } });

@@ -50,7 +50,7 @@ export async function GET(req: Request) {
         </div>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 74, display: 'flex', alignItems: 'center', gap: 30, padding: '0 56px', background: '#0d0d0d', color: '#f5efe0', fontSize: 20 }}>
           <span>10-year residency</span><span style={{ color: '#d4af37' }}>•</span><span>Family included</span><span style={{ color: '#d4af37' }}>•</span><span>Fees itemised</span>
-          <span style={{ marginLeft: 'auto', padding: '8px 18px', borderRadius: 999, background: 'linear-gradient(90deg,#8a6a12,#d4af37,#f1dc94)', color: '#0d0d0d', fontWeight: 800 }}>abudhabigoldenvisa.com</span>
+          <span style={{ marginLeft: 'auto', padding: '8px 18px', borderRadius: 999, background: 'linear-gradient(90deg,#8a6a12,#d4af37,#f1dc94)', color: '#0d0d0d', fontWeight: 800 }}>goldenvisaabudhabi.com</span>
         </div>
       </div>
     ),

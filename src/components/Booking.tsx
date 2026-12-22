@@ -78,7 +78,7 @@ export function Booking({ title, intro, service = '', locale = 'en' }: { title?:
     const [y, mo, da] = date.split('-').map(Number); const [hh, mm] = time.split(':').map(Number);
     const s = new Date(Date.UTC(y, mo - 1, da, hh - 4, mm)), e = new Date(s.getTime() + (d?.slot ?? 30) * 60000);
     const z = (x: Date) => x.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Abu Dhabi Golden Visa//Booking//EN', 'BEGIN:VEVENT', `UID:${done?.ref}@abudhabigoldenvisa.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`, `SUMMARY:Golden Visa ${TYPE_LABEL[type!]} (${done?.ref})`, `LOCATION:${type === 'office' ? d?.office ?? '' : TYPE_LABEL[type!]}`, `DESCRIPTION:Your advisor confirms on WhatsApp ${SITE.whatsappDisplay}.`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Abu Dhabi Golden Visa//Booking//EN', 'BEGIN:VEVENT', `UID:${done?.ref}@goldenvisaabudhabi.com`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(s)}`, `DTEND:${z(e)}`, `SUMMARY:Golden Visa ${TYPE_LABEL[type!]} (${done?.ref})`, `LOCATION:${type === 'office' ? d?.office ?? '' : TYPE_LABEL[type!]}`, `DESCRIPTION:Your advisor confirms on WhatsApp ${SITE.whatsappDisplay}.`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = `appointment-${done?.ref}.ics`; a.click();
   };
 

@@ -82,7 +82,7 @@ async function sendOne(to: string, event: WaEvent, vars: Record<string, string |
   // The company alert template carries your whole text as one value (lines with links are left out, the buttons do that).
   const teamTpl = !!name && /_team_alert_v\d+$/.test(name);
   // Client templates with a button: the button opens the client's link; the link is not repeated in the text.
-  const portal = `https://${process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com'}/`;
+  const portal = `https://${process.env.PORTAL_HOST || 'app.goldenvisaabudhabi.com'}/`;
   const link = typeof vars.link === 'string' ? vars.link : '';
   const btnTpl = !team && !!name && /_btn_v\d+$/.test(name);
   // Review request: Google Reviews picture on top, two fixed buttons (Leave a Google review, Chat with advisor).
@@ -259,7 +259,7 @@ async function wroteLast24h(number: string) {
   } catch { return false; }
 }
 
-const SITE_URL = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.abudhabigoldenvisa.com').replace(/\/$/, '') + '/';
+const SITE_URL = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.goldenvisaabudhabi.com').replace(/\/$/, '') + '/';
 
 /** The email text of this event, formatted for WhatsApp (bold labels, no sign-off). */
 async function mailTextFor(event: WaEvent, vars: Record<string, string | number | undefined>) {
