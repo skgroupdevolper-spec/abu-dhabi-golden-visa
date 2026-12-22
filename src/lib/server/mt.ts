@@ -64,29 +64,53 @@ async function ai(lang: string, batch: string[]): Promise<string[]> {
   return t.map(String);
 }
 
+/** Engines to try, in order: the one chosen in the admin, then every other engine that can run, Google (free,
+ *  no key) last. So a missing AI key, a used-up DeepL quota or a busy engine never leaves the website untranslated. */
+async function engineChain(lang: string, c: LangCfg): Promise<Engine[]> {
+  const can = async (e: Engine) => e === 'google' || (e === 'deepl' ? !!c.deeplKey && !!DEEPL_CODE[lang] : await (await import('./ai')).aiReady('translate'));
+  const order: Engine[] = [c.engine ?? 'google', 'deepl', 'ai', 'google'];
+  const out: Engine[] = [];
+  for (const e of order) if (!out.includes(e) && (await can(e))) out.push(e);
+  return out.length ? out : ['google'];
+}
+
 /** Translates a list of English texts into one language. Uses the cache, sends only new texts, several requests at once. */
 export async function translateTexts(lang: string, texts: string[], cfg?: LangCfg): Promise<Record<string, string>> {
   const c = cfg ?? (await langCfg());
-  const engine: Engine = c.engine === 'deepl' && (!c.deeplKey || !DEEPL_CODE[lang]) ? 'google' : c.engine ?? 'google';
+  const chain = await engineChain(lang, c);
   const cache = await readJsonFile<Record<string, string>>(cacheFile(lang), {});
   const want = [...new Set(texts.filter((t) => t && t.trim()))];
   const missing = want.filter((t) => !cache[t]);
   const got: Record<string, string> = {};
-  const groups = engine === 'ai' ? batches(missing, 6000, 60) : engine === 'deepl' ? batches(missing, 25000, 50) : batches(missing, 4500, 80);
+  const size = (e: Engine) => (e === 'ai' ? [6000, 60] : e === 'deepl' ? [25000, 50] : [4500, 80]);
+  const groups = batches(missing, size(chain[0])[0], size(chain[0])[1]);
   let next = 0, firstErr: Error | undefined;
+  const call = (e: Engine, g: string[]) => (e === 'deepl' ? deepl(lang, g, c.deeplKey!) : e === 'ai' ? ai(lang, g) : google(lang, g));
   const run = async () => {
     while (next < groups.length) {
       const g = groups[next++];
-      for (let i = 0; i < 3; i++) {
-        try {
-          const out = engine === 'deepl' ? await deepl(lang, g, c.deeplKey!) : engine === 'ai' ? await ai(lang, g) : await google(lang, g);
-          g.forEach((t, k) => { const v = (out[k] ?? '').trim(); if (v) got[t] = v; });
-          break;
-        } catch (e) {
-          firstErr = firstErr ?? (e as Error);
-          if (i < 2) await sleep(1200 * (i + 1));
+      let done = false;
+      for (const e of chain) {
+        // the chosen engine gets 2 tries, a fallback engine its own batch size and 2 tries
+        const parts = e === chain[0] ? [g] : batches(g, size(e)[0], size(e)[1]);
+        let ok = true;
+        for (const part of parts) {
+          let partOk = false;
+          for (let i = 0; i < 2 && !partOk; i++) {
+            try {
+              const out = await call(e, part);
+              part.forEach((t, k) => { const v = (out[k] ?? '').trim(); if (v) got[t] = v; });
+              partOk = true;
+            } catch (err) {
+              firstErr = firstErr ?? (err as Error);
+              if (i < 1) await sleep(1200);
+            }
+          }
+          ok = ok && partOk;
         }
+        if (ok) { done = true; break; }
       }
+      if (!done) firstErr = firstErr ?? new Error('No translation engine answered');
     }
   };
   await Promise.all(Array.from({ length: Math.min(4, groups.length || 1) }, run));
