@@ -7,7 +7,7 @@ const P = [
   { n: 'Zoho Mail', h: 'smtp.zoho.com', p: 465, tip: 'For accounts in India/EU use smtp.zoho.in / smtp.zoho.eu. With 2FA, create an app-specific password.' },
   { n: 'Hostinger', h: 'smtp.hostinger.com', p: 465, tip: 'Use the email account and password created in hPanel > Emails.' },
   { n: 'GoDaddy', h: 'smtpout.secureserver.net', p: 465, tip: 'Use your full GoDaddy email address and its password.' },
-  { n: 'Own domain (cPanel)', h: 'mail.abudhabigoldenvisa.com', p: 465, tip: 'Use the mailbox created in cPanel > Email Accounts.' },
+  { n: 'Own domain (cPanel)', h: 'mail.goldenvisaabudhabi.com', p: 465, tip: 'Use the mailbox created in cPanel > Email Accounts.' },
 ];
 
 export function SmtpPresets() {

@@ -72,7 +72,7 @@ export const WA_EVENTS: { key: WaEvent; label: string; to: 'team' | 'client'; va
 export const DEFAULT_SITE: PublicSite = {
   name: BRAND_NAME,
   tagline: 'Long-Term Residency & Investment Advisory',
-  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.abudhabigoldenvisa.com').replace(/\/$/, ''),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.goldenvisaabudhabi.com').replace(/\/$/, ''),
   operator: 'Brightlink Management Consultancy LLC',
   licence: '1053387',
   whatsapp: '971566556645',

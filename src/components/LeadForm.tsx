@@ -31,7 +31,7 @@ export function LeadForm({ source = 'contact' }: { source?: string }) {
     }
   }
 
-  const summary = `Quote request from abudhabigoldenvisa.com\nName: ${f.name}\nWhatsApp: ${f.phone}\nService: ${f.service}${f.message ? `\nDetails: ${f.message}` : ''}`;
+  const summary = `Quote request from goldenvisaabudhabi.com\nName: ${f.name}\nWhatsApp: ${f.phone}\nService: ${f.service}${f.message ? `\nDetails: ${f.message}` : ''}`;
 
   if (state === 'done' || state === 'error') {
     return (

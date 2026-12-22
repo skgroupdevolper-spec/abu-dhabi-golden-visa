@@ -82,7 +82,7 @@ export function PostForm({ p, categories, action }: { p: P; categories: { slug: 
               <label className="switch"><input type="checkbox" name="noindex" checked={!!v.noindex} onChange={(e) => set('noindex', e.target.checked)} /><span><b>Hide from Google (noindex)</b></span></label>
             </div>
             <div>
-              <div className="serp"><small>www.abudhabigoldenvisa.com › blog › {v.slug || 'your-article'}</small><b>{title.slice(0, 62)}</b><p>{meta.slice(0, 160)}</p></div>
+              <div className="serp"><small>www.goldenvisaabudhabi.com › blog › {v.slug || 'your-article'}</small><b>{title.slice(0, 62)}</b><p>{meta.slice(0, 160)}</p></div>
               <ul className="checks" style={{ marginTop: 12 }}>{checks.map((c) => <li key={c.t} className={c.ok ? 'ok' : 'no'}><Icon name={c.ok ? 'check' : 'close'} size={14} /> {c.t}</li>)}</ul>
             </div>
           </div>

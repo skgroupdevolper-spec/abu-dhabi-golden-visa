@@ -300,12 +300,12 @@ export function PageBuilder({ path, custom, original, initial, blocks: start, ha
                 <div className="field"><label>SEO title <small className="muted">({title.length})</small></label><input value={str(o.seoTitle)} placeholder={original.seoTitle} onChange={(e) => setOv('seoTitle', e.target.value)} /></div>
                 <div className="field"><label>Meta description <small className="muted">({meta.length})</small></label><textarea rows={3} value={str(o.meta)} placeholder={original.meta} onChange={(e) => setOv('meta', e.target.value)} /></div>
                 <div className="field"><label>Social sharing image (empty = featured image)</label><MediaPicker value={str(o.ogImage)} onChange={(u) => setOv('ogImage', u)} /></div>
-                <div className="field"><label>Canonical link (only if this page copies another)</label><input value={str(o.canonical)} onChange={(e) => setOv('canonical', e.target.value)} placeholder="https://www.abudhabigoldenvisa.com/…" /></div>
+                <div className="field"><label>Canonical link (only if this page copies another)</label><input value={str(o.canonical)} onChange={(e) => setOv('canonical', e.target.value)} placeholder="https://www.goldenvisaabudhabi.com/…" /></div>
                 <label className="switch"><input type="checkbox" checked={!!o.noindex} onChange={(e) => setOv('noindex', e.target.checked)} /><span><b>Hide from Google (noindex)</b><small>Removes the page from search results and the sitemap.</small></span></label>
               </div>
               <div>
                 <p className="pb-h">Google preview</p>
-                <div className="serp"><small>www.abudhabigoldenvisa.com{path === '/' ? '' : ' › ' + path.split('/').filter(Boolean).join(' › ')}</small><b>{title.slice(0, 62)}{title.length > 62 ? '…' : ''}</b><p>{meta.slice(0, 160)}{meta.length > 160 ? '…' : ''}</p></div>
+                <div className="serp"><small>www.goldenvisaabudhabi.com{path === '/' ? '' : ' › ' + path.split('/').filter(Boolean).join(' › ')}</small><b>{title.slice(0, 62)}{title.length > 62 ? '…' : ''}</b><p>{meta.slice(0, 160)}{meta.length > 160 ? '…' : ''}</p></div>
                 <p className="pb-h" style={{ marginTop: 18 }}>SEO score <span className={`score s${score >= 80 ? 'g' : score >= 50 ? 'm' : 'b'}`}>{score}%</span></p>
                 <ul className="checks">{checks.map((c) => <li key={c.t} className={c.ok ? 'ok' : 'no'}><Icon name={c.ok ? 'check' : 'close'} size={14} /> {c.t}</li>)}</ul>
                 <p className="help">This page is published in all 20 languages with hreflang links, listed in the sitemap, and sent to search engines (IndexNow) each time you save.</p>

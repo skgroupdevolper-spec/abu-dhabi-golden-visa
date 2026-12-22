@@ -15,7 +15,7 @@ type Tpl = { event: WaEvent; name: string; text: string; ex: string[]; header?: 
 /** Same templates on another install: its prefix, file codes, name and addresses (chat and review links open on its dashboard address). */
 function rebrand(list: Tpl[]): Tpl[] {
   const portal = process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com';
-  if (BRAND_PX === 'adgv' && portal === 'app.abudhabigoldenvisa.com') return list;
+  if (BRAND_PX === 'adgv' && (portal === 'app.abudhabigoldenvisa.com' || portal === 'app.goldenvisaabudhabi.com')) return list;
   const s = JSON.stringify(list).split('adgv_').join(`${BRAND_PX}_`).split('ADGV-').join(`${BRAND_CODE}-`)
     .split('https://app.abudhabigoldenvisa.com/').join(`https://${portal}/`).split('https://www.abudhabigoldenvisa.com/').join(`https://${portal}/`)
     .split('/chat/971566556645').join(`/chat/${(process.env.ADVISOR_WHATSAPP || '971566556645').replace(/\D/g, '')}`);

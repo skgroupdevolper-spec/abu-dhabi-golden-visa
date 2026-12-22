@@ -345,7 +345,7 @@ function AiTab({ cfg, patch, providers, act }: { cfg: any; patch: (fn: (c: any) 
             <p className="text-xs leading-relaxed text-gray-500">On: a cover gets at most 3 pictures (2 designs + 1 safe photo) and an inside picture 1; quality never above medium; no second round. Off: up to 14 pictures for a difficult cover, so the AI bill can be many times higher.</p>
             <div>
               <label className="admin-label">Text in the banner's gold ribbon</label>
-              <input className="admin-input" maxLength={40} placeholder="e.g. abudhabigoldenvisa.com (empty = website address)" value={cfg.images.ribbonText || ''} onChange={(e) => patch((c) => ((c.images.ribbonText = e.target.value), c))} />
+              <input className="admin-input" maxLength={40} placeholder="e.g. goldenvisaabudhabi.com (empty = website address)" value={cfg.images.ribbonText || ''} onChange={(e) => patch((c) => ((c.images.ribbonText = e.target.value), c))} />
             </div>
             <Toggle checked={!!cfg.images.officialSymbols} onChange={(v) => patch((c) => ((c.images.officialSymbols = v), c))} label="Real UAE emblem and wording on passports/cards in covers" />
             <p className="text-xs leading-relaxed text-amber-800">Off by default. Using the UAE national emblem in advertising usually needs official approval; when off, passports and cards look real but carry a plain gold crest and no wording. Never shows personal data or ID numbers.</p>

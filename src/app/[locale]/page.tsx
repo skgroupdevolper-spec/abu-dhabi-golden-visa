@@ -286,7 +286,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <div className="glass"><b>{u("Live status", locale)}</b>{u("See each step and its expected date.", locale)}</div>
               <div className="glass"><b>{u("Receipts", locale)}</b>{u("Every payment receipt sent to you.", locale)}</div>
             </div>
-            <a className="btn btn-gold mag" href={`https://${process.env.PORTAL_HOST || 'app.abudhabigoldenvisa.com'}/`} style={{ marginTop: 28 }}>{u("Open my portal", locale)}</a>
+            <a className="btn btn-gold mag" href={`https://${process.env.PORTAL_HOST || 'app.goldenvisaabudhabi.com'}/`} style={{ marginTop: 28 }}>{u("Open my portal", locale)}</a>
           </div>
           <PhoneChat />
         </div>

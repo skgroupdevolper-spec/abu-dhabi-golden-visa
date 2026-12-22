@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   if (fresh) { seenDay.add(dk); if (seenDay.size > 100000) seenDay.clear(); }
   let ref = typeof body.ref === 'string' ? body.ref : '';
   try { ref = ref ? new URL(ref).hostname.replace(/^www\./, '') : ''; } catch { ref = ''; }
-  if (/abudhabigoldenvisa\.com$/.test(ref)) ref = '';
+  if (/(goldenvisaabudhabi|abudhabigoldenvisa)\.com$/.test(ref)) ref = '';
   await updateJsonFile<Visits>('visits.json', { days: {}, total: 0 }, (all) => {
     const d = all.days[day] ?? (all.days[day] = { v: 0, u: 0, pages: {}, ref: {} });
     d.v += 1; if (fresh) d.u += 1;

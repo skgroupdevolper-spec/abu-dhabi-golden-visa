@@ -272,7 +272,7 @@ async function callOpenAiCompatible(id: ProviderId, key: string, model: string, 
   };
   const headers: Record<string, string> = { Authorization: `Bearer ${key}`, 'content-type': 'application/json' };
   if (!isOpenAi) {
-    headers['HTTP-Referer'] = 'https://www.abudhabigoldenvisa.com';
+    headers['HTTP-Referer'] = 'https://www.goldenvisaabudhabi.com';
     headers['X-Title'] = 'Abu Dhabi Golden Visa Auto Publisher';
   }
   const who = isOpenAi ? 'OpenAI' : 'OpenRouter';
