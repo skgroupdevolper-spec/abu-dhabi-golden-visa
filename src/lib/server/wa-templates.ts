@@ -63,7 +63,27 @@ const RAW_TPLS: Tpl[] = [
   { event: 'document', name: 'adgv_document_file_v1', header: 'DOCUMENT', text: 'Hello {{1}}, a new document is ready on file {{2}}: {{3}}. It is attached to this message and saved in your dashboard: {{4}} Thank you.', ex: ['Ahmed', 'ADGV-0001', 'Entry permit', 'https://app.abudhabigoldenvisa.com/'] },
   { event: 'document', name: 'adgv_new_document', text: 'Hello {{1}}, a new document is ready on file {{2}}: {{3}}. View it here: {{4}} Thank you.', ex: ['Ahmed', 'ADGV-0001', 'Entry permit', 'https://app.abudhabigoldenvisa.com/'] },
 ];
-export const META_TPLS = rebrand(RAW_TPLS);
+/** New domain (goldenvisaabudhabi.com): the newest client template of each kind gets a next version whose buttons open the
+ *  new address. It is listed right before the old one, so it is used as soon as Meta approves it; until then the old one
+ *  (whose links redirect to the new domain) keeps working. The team alert stays as it is (its links redirect). */
+function withNewDomain(list: Tpl[]): Tpl[] {
+  const OLD = /https:\/\/(www|app)\.abudhabigoldenvisa\.com\//g;
+  const fam = (n: string) => n.replace(/_v\d+$/, '');
+  const ver = (n: string) => Number(/_v(\d+)$/.exec(n)?.[1] || 0);
+  const top: Record<string, number> = {};
+  for (const t of list) top[fam(t.name)] = Math.max(top[fam(t.name)] || 0, ver(t.name));
+  const out: Tpl[] = [];
+  for (const t of list) {
+    const old = t.buttons?.some((b) => /abudhabigoldenvisa\.com/.test(b.url));
+    if (old && t.event !== 'leadTeam' && ver(t.name) === top[fam(t.name)] && /_v\d+$/.test(t.name)) {
+      const nb = (u: string) => u.replace(OLD, (_m, h) => `https://${h}.goldenvisaabudhabi.com/`);
+      out.push({ ...t, name: `${fam(t.name)}_v${top[fam(t.name)] + 1}`, buttons: t.buttons!.map((b) => ({ ...b, url: nb(b.url), ...(b.ex ? { ex: nb(b.ex) } : {}) })), ex: t.ex.map(nb) });
+    }
+    out.push(t);
+  }
+  return out;
+}
+export const META_TPLS = rebrand(BRAND_PX === 'adgv' ? withNewDomain(RAW_TPLS) : RAW_TPLS);
 
 async function graph(path: string, token: string, init?: RequestInit) {
   const r = await fetch(`${GRAPH}/${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(20000) });
