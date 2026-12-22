@@ -1908,3 +1908,9 @@ footer.site .legal-links a:hover, footer.site .legal-links a:focus-visible { col
 .mega .mega-promo a.btn-gold:hover { background-position: 0 0; box-shadow: 0 16px 30px -14px rgba(160, 120, 10, 0.85); }
 .mega .mega-promo a.btn-red, .mega .mega-promo a.btn-red:hover { background: linear-gradient(135deg, #1c1c1c, #000); }
 .mega .mega-promo a.btn-red:hover { color: #fff; box-shadow: 0 18px 34px -14px rgba(212, 175, 55, 0.7), inset 0 0 0 1px var(--gold); }
+
+/* Pictures in articles keep their own shape. The Auto Publisher writes width="1200" height="675" on every picture;
+   with max-width: 100% the width shrank but the height stayed 675px, so pictures were stretched tall (22 Dec 2026). */
+figure > img { height: auto; }
+figure:not(.post-cover) { margin: 26px 0; }
+figure:not(.post-cover) > img { width: 100%; border-radius: 14px; }
