@@ -35,7 +35,7 @@ a { color: var(--gold-deep); }
 ::selection { background: var(--gold-light); color: var(--navy); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
 
-h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.015em; text-wrap: balance; margin: 0; color: var(--navy); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: -0.015em; text-wrap: pretty; margin: 0; color: var(--navy); }
 html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { font-family: var(--font-arabic), var(--display); letter-spacing: 0; }
 h1 { font-size: clamp(40px, 6.4vw, 96px); line-height: 0.96; }
 h2 { font-size: clamp(32px, 4.6vw, 64px); line-height: 1; }
