@@ -1940,3 +1940,11 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
 /* blog pictures are never cut: a card with a picture takes the picture's own shape */
 .bi-im:has(img) { aspect-ratio: auto !important; min-height: 0 !important; line-height: 0; }
 .bi-im:has(img) img { height: auto !important; object-fit: contain !important; display: block; }
+
+/* post byline: author, reviewer, date, reading time and views, each with its icon */
+.byline-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; color: var(--navy-soft); font-size: 14.5px; }
+.byline-icons > span { display: inline-flex; align-items: center; gap: 7px; }
+.byline-icons .si { color: var(--gold, #b8892d); flex: none; }
+.byline-icons b { color: var(--navy); font-weight: 600; }
+.bi-meta { flex-wrap: wrap; }
+.bi-meta .si { color: var(--gold, #b8892d); }

@@ -287,9 +287,13 @@ export function PageView({ page, locale, translated, price, hidden = [], blocks,
           <figure className="post-cover"><img decoding="async" width={1200} height={630} src={heroImg} alt={page.imageAlt || page.h1} fetchPriority="high" /></figure>
         )}
         {page.article && (
-          <p className="byline block" style={{ marginBottom: 0 }}>
-            {u('By', locale)} <b>{page.article.author}</b> {u('· Reviewed by', locale)} <b>{page.article.reviewer}</b> · Last reviewed {page.article.reviewed} · {page.article.minutes} min read{page.path.startsWith('/blog/') && <> · <ViewCount path={page.path} locale={locale} /></>}
-          </p>
+          <div className="byline byline-icons block" style={{ marginBottom: 0 }}>
+            <span><Icon name="user" size={15} /> {u('By', locale)} <b>{page.article.author || 'Abu Dhabi Golden Visa editorial team'}</b></span>
+            {page.article.reviewer && !/^(owner|admin)$/i.test(page.article.reviewer.trim()) && <span><Icon name="verify" size={15} /> {u('Reviewed by', locale)} <b>{page.article.reviewer}</b></span>}
+            {page.article.reviewed && <span><Icon name="calendar" size={15} /> {page.article.reviewed}</span>}
+            <span><Icon name="clock" size={15} /> {page.article.minutes} {u('min read', locale)}</span>
+            {page.path.startsWith('/blog/') && <ViewCount path={page.path} locale={locale} />}
+          </div>
         )}
         {before}
         {blocks ? <BlockView blocks={blocks} locale={locale} reviews={reviews} /> : page.sections.map((s, i) => <SectionView key={i} s={s} locale={locale} i={i} />)}
