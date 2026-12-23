@@ -16,7 +16,7 @@ export type AiLog = { id: string; at: string; kind: 'translate' | 'autopub' | 'c
 
 declare global { var __adgvTranslating: boolean | undefined }
 
-const KEEP = new Set(['type', 'tool', 'href', 'id', 'src', 'image', 'bgImage', 'style', 'icon', 'layout', 'side', 'cols', 'size', 'anchor', 'className', 'url', 'html', 'hidden']);
+const KEEP = new Set(['type', 'tool', 'href', 'id', 'src', 'image', 'bgImage', 'style', 'icon', 'layout', 'side', 'cols', 'size', 'anchor', 'className', 'url', 'hidden']);
 /** Puts back structural values (types, tools, links) from the original, whatever the AI returned. */
 function restore(orig: unknown, tr: unknown): unknown {
   if (Array.isArray(orig)) return orig.map((o, i) => restore(o, Array.isArray(tr) ? tr[i] : undefined));
@@ -40,7 +40,8 @@ export async function allPages(): Promise<Page[]> {
 
 /** Short fingerprint of the English source, so changed pages are translated again automatically. */
 function fingerprint(v: unknown): string {
-  const t = JSON.stringify(v);
+  // 'v2': blog post articles are translated too (before, only their titles and summaries were)
+  const t = 'v2' + JSON.stringify(v);
   let h = 5381;
   for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36) + t.length.toString(36);
@@ -55,8 +56,12 @@ async function sourceOf(p: Page) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Every translatable text in a page (skips types, links, images and other structure). */
+// Text pieces between the tags of an HTML section (a blog post's article): each is translated, the tags stay.
+const htmlRuns = (h: string) => h.split(/(<[^>]+>)/g).filter((t) => t && t[0] !== '<').map((t) => t.trim()).filter((t) => /[A-Za-z]{2}/.test(t));
+const escTr = (t: string) => t.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function texts(v: unknown, out: string[] = [], key = ''): string[] {
   if (KEEP.has(key)) return out;
+  if (key === 'html' && typeof v === 'string') { out.push(...htmlRuns(v)); return out; }
   if (Array.isArray(v)) v.forEach((x) => texts(x, out));
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) texts(x, out, k);
   else if (typeof v === 'string' && /[A-Za-z]{2}/.test(v) && !/^(https?:|\/|#|mailto:|tel:)/.test(v)) out.push(v);
@@ -64,6 +69,7 @@ function texts(v: unknown, out: string[] = [], key = ''): string[] {
 }
 function swap(v: unknown, map: Record<string, string>, key = ''): unknown {
   if (KEEP.has(key)) return v;
+  if (key === 'html' && typeof v === 'string') return v.split(/(<[^>]+>)/g).map((t) => { const c = t && t[0] !== '<' ? t.trim() : ''; return c && map[c] ? t.replace(c, escTr(map[c])) : t; }).join('');
   if (Array.isArray(v)) return v.map((x) => swap(x, map));
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x, map, k)]));
   return typeof v === 'string' && map[v] ? map[v] : v;
