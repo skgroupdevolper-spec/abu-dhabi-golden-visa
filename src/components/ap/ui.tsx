@@ -166,8 +166,9 @@ export function Modal({ open, onClose, title, children, wide, footer }: { open: 
     };
   }, [open]);
   if (!open || !ready) return null;
+  // the Auto Publisher's styles only apply inside .ap-root, so the dialog carries its own .ap-root
   return createPortal(
-    <>
+    <div className="ap-root">
       {open && (
         <div className="fixed inset-0 z-[150] flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm md:p-10" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
           <div className={cn('w-full rounded-2xl bg-white shadow-2xl', wide === 'xl' ? 'max-w-6xl' : wide ? 'max-w-3xl' : 'max-w-lg')}>
@@ -182,7 +183,7 @@ export function Modal({ open, onClose, title, children, wide, footer }: { open: 
           </div>
         </div>
       )}
-    </>,
+    </div>,
     document.body,
   );
 }
