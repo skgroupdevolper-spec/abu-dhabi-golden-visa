@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, CircleCheck, CircleAlert, LoaderCircle } from 'lucide-react';
 
 /** Joins class names, skipping empty ones. */
@@ -153,7 +154,19 @@ export function Modal({ open, onClose, title, children, wide, footer }: { open: 
     if (open) window.addEventListener('keydown', on);
     return () => window.removeEventListener('keydown', on);
   }, [open, onClose]);
-  return (
+  // drawn on <body>, so a parent with a transform or filter never cuts it to a small box
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
+  if (!open || !ready) return null;
+  return createPortal(
     <>
       {open && (
         <div className="fixed inset-0 z-[150] flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm md:p-10" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -169,7 +182,8 @@ export function Modal({ open, onClose, title, children, wide, footer }: { open: 
           </div>
         </div>
       )}
-    </>
+    </>,
+    document.body,
   );
 }
 
