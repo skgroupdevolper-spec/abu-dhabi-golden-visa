@@ -15,6 +15,7 @@
 .home .hero h1{margin-top:20px;font-size:clamp(40px,min(5.8vw,10.5vh),100px);line-height:.95;letter-spacing:-.025em;text-wrap:wrap}
 .home .hero h1 em{padding-right:.06em}
 .home .line{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.06em}
+.home .hero h1 .line{white-space:nowrap}
 .home .line>span{display:inline-block;will-change:transform}
 .home .lead{margin:22px 0 0;max-width:38ch;font-size:clamp(16px,1.35vw,19px);color:var(--ink-soft)}
 .home .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}

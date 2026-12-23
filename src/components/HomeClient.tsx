@@ -275,6 +275,22 @@ export function HomeLeadForm() {
 
 /* ---------------- all homepage motion (same as the demo) ---------------- */
 export function HomeEffects() {
+  // hero title: each phrase stays on its own single line ("Your future in" / "Abu Dhabi starts" / "with a Golden Visa.");
+  // the title gets smaller when the widest phrase would not fit, in every language and on every screen
+  useEffect(() => {
+    const h1 = document.querySelector<HTMLElement>('.home .hero h1');
+    if (!h1) return;
+    const fit = () => {
+      h1.style.fontSize = '';
+      const room = h1.clientWidth;
+      const widest = Math.max(0, ...Array.from(h1.querySelectorAll<HTMLElement>('.line>span')).map((s) => s.offsetWidth));
+      if (room > 0 && widest > room) h1.style.fontSize = (parseFloat(getComputedStyle(h1).fontSize) * room / widest) * 0.98 + 'px';
+    };
+    fit();
+    document.fonts?.ready.then(fit).catch(() => {});
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const words = Array.from(document.querySelectorAll<HTMLElement>('#manifesto .w'));
