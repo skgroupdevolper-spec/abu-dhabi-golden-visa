@@ -1936,3 +1936,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
   .prose table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: normal; }
   .prose th, .prose td { min-width: 150px; }
 }
+
+/* blog pictures are never cut: a card with a picture takes the picture's own shape */
+.bi-im:has(img) { aspect-ratio: auto !important; min-height: 0 !important; line-height: 0; }
+.bi-im:has(img) img { height: auto !important; object-fit: contain !important; display: block; }
