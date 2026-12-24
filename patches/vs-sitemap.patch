@@ -1,0 +1,38 @@
+--- a/src/lib/vs/render.ts	2026-12-23 20:05:16.641588856 -0800
++++ b/src/lib/vs/render.ts	2026-12-23 20:05:26.861854667 -0800
+@@ -32,6 +32,21 @@
+ export type Styling = { css: string; pages: Record<string, string> }; // css for every page, extra css per clean path
+ 
+ const mapCache: Record<string, { mtime: number; map: Record<string, string> }> = {};
++
++/** The sitemap lists every page in each language that has its translations (site/i18n/<lang>.json), each address
++ *  with its other languages (hreflang), so search engines find and index all of them. */
++function sitemapAllLangs(xml: string) {
++  const base = 'https://visit-saudi.ae';
++  const langs = LANG_LIST.filter((l) => Object.keys(loadLangMap(l)).length > 200);
++  const paths = [...new Set([...xml.matchAll(/<loc>\s*https?:\/\/[^/<]+([^<]*?)\s*<\/loc>/g)].map((m) => m[1] || '/'))].filter((pp) => !LANG_RE.test(pp));
++  const at = (l: string, pp: string) => base + (l === 'en' ? '' : '/' + l) + (pp === '/' && l !== 'en' ? '' : pp);
++  const urls = paths.map((pp) => {
++    const alt = ['<xhtml:link rel="alternate" hreflang="x-default" href="' + at('en', pp) + '"/>', '<xhtml:link rel="alternate" hreflang="en" href="' + at('en', pp) + '"/>']
++      .concat(langs.map((l) => '<xhtml:link rel="alternate" hreflang="' + l + '" href="' + at(l, pp) + '"/>')).join('');
++    return ['en', ...langs].map((l) => '<url><loc>' + at(l, pp) + '</loc>' + alt + '</url>').join('\n');
++  });
++  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls.join('\n') + '\n</urlset>\n';
++}
+ export function loadLangMap(lang: string): Record<string, string> {
+   const fp = path.join(I18N_DIR, lang + '.json');
+   try {
+@@ -259,9 +274,10 @@
+   }
+   if (changed && ex.meta[p]?.hidden) return { kind: 'html', status: 404, body: NOT_FOUND_HTML };
+   const govs = await src.guides();
+-  if (p === '/sitemap.xml' && (changed || Object.values(govs).some((g) => g.published === false))) {
+-    const xml = sitemapXml(fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 'utf8'), ex, Object.keys(govs).filter((k) => govs[k].published === false));
+-    return { kind: 'html', status: 200, body: xml, mime: 'application/xml' };
++  if (p === '/sitemap.xml' && !reqLang) {
++    let xml = fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 'utf8');
++    if (changed || Object.values(govs).some((g) => g.published === false)) xml = sitemapXml(xml, ex, Object.keys(govs).filter((k) => govs[k].published === false));
++    return { kind: 'html', status: 200, body: sitemapAllLangs(xml), mime: 'application/xml' };
+   }
+   // a page or post made in the admin
+   let html: string | null = null;
