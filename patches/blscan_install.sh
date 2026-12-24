@@ -3,6 +3,8 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 mkdir -p /opt/blscan
+rm -rf /opt/blscan/venv
+nice -n 19 apt-get install -y -q python3-venv > /opt/blscan/apt.log 2>&1 || nice -n 19 apt-get install -y -q python3.12-venv >> /opt/blscan/apt.log 2>&1
 cd /opt/blscan
 nice -n 19 python3 -m venv /opt/blscan/venv
 nice -n 19 /opt/blscan/venv/bin/pip install -q playwright
