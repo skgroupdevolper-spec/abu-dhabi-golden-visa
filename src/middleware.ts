@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEFAULT_LOCALE, isLocale } from '@/lib/i18n';
-import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, enterToken, staffSig, staffSigOk } from '@/lib/vault';
+import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, hoursFrom, enterToken, staffSig, staffSigOk } from '@/lib/vault';
 
 const PORTAL_HOST = (process.env.PORTAL_HOST || 'app.goldenvisaabudhabi.com').toLowerCase();
 const MAIN_HOST = (process.env.MAIN_HOST || PORTAL_HOST.replace(/^app\./, 'www.')).toLowerCase();
@@ -44,7 +44,8 @@ export async function middleware(req: NextRequest) {
     if (st && !(await staffSigOk('staff', gt, st, url.searchParams.get('ss')))) return hidden();
     const et = await enterToken();
     const res = NextResponse.redirect(new URL('/api/vault-enter/?t=' + encodeURIComponent(et) + (st ? '&s=' + st + '&ss=' + (await staffSig('enter-staff', et, st)) : ''), req.url), 303);
-    res.cookies.set(VAULT_COOKIE, await gateCookieValue(), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
+    const GH = await hoursFrom(new URL(req.url).searchParams);
+    res.cookies.set(VAULT_COOKIE, await gateCookieValue(GH), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: GH * 3600 });
     res.headers.set('Cache-Control', 'no-store');
     return res;
   }
