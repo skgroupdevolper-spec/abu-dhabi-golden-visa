@@ -113,7 +113,10 @@ export default async function ContentPage({ params }: { params: Params }) {
   if (!r) notFound();
   const reviews = r.blocks?.some((b) => b.type === 'testimonials') ? await getTestimonials() : [];
   const gone = Object.entries(await getOverrides()).filter(([, o]) => o?.hidden).map(([k]) => k);
-  const blogData = r.blog ? { posts: await getPublishedPosts(), categories: await getCategories(), current: r.blog.category, gone, views: await readJsonFile<Record<string, number>>('views.json', {}) } : undefined;
+  // the blog list in another language shows each post's translated title and summary
+  const trLoc = r.loc !== 'en' ? (await getTranslations())[r.loc] || {} : {};
+  const localPosts = (await getPublishedPosts()).map((p) => { const t = trLoc[`/blog/${p.slug}/`] as { h1?: string; intro?: string } | undefined; return t ? { ...p, title: t.h1 || p.title, summary: t.intro || p.summary } : p; });
+  const blogData = r.blog ? { posts: localPosts, categories: await getCategories(), current: r.blog.category, gone, views: await readJsonFile<Record<string, number>>('views.json', {}) } : undefined;
   const isArticle = !!(r.post || r.page.article);
   const more = isArticle ? [...(await getPublishedPosts()).map(postToPage), ...BLOG].filter((p) => p.path !== r.page.path && !gone.includes(p.path)).sort((a, b) => Number(b.category === r.page.category) - Number(a.category === r.page.category)).slice(0, 5).map((p) => ({ href: p.path, title: p.h1, image: p.image, label: p.eyebrow })) : [];
   return (
