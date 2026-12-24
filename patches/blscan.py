@@ -65,12 +65,14 @@ JS = r'''(w) => {
     const all = [...document.querySelectorAll('body *')].filter((e) => vis(e) && getComputedStyle(e).position !== 'fixed' && (e.getBoundingClientRect().right > w + 2 || e.getBoundingClientRect().left < -2) && !inScroller(e));
     out.over = all.filter((e, i, a) => !a.some((o) => o !== e && o.contains(e))).slice(0, 4).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().left) + '..' + Math.round(e.getBoundingClientRect().right));
   }
+  // the words themselves stick out of the box (a decorative shine layer sliding past the edge is not cut text)
+  const textOut = (e) => { const b = e.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(e); for (const t of rg.getClientRects()) { if (t.width < 1) continue; if (t.left < b.left - 2 || t.right > b.right + 2 || t.top < b.top - 2 || t.bottom > b.bottom + 2) return true; } return false; };
   // cut text: a heading, button, link or label whose words do not fit in its box (hidden overflow)
   for (const e of document.querySelectorAll('h1,h2,h3,h4,button,a,label,.btn,nav li,th,td,p')) {
     if (!vis(e) || !e.textContent.trim()) continue;
     const s = getComputedStyle(e);
     const hidden = /hidden|clip/.test(s.overflow + s.overflowX + s.overflowY);
-    if (hidden && s.textOverflow !== 'ellipsis' && !(+s.webkitLineClamp > 0) && (e.scrollWidth > e.clientWidth + 3 || e.scrollHeight > e.clientHeight + 4)) out.cut.push(name(e) + ' "' + e.textContent.trim().slice(0, 40) + '"');
+    if (hidden && s.textOverflow !== 'ellipsis' && !(+s.webkitLineClamp > 0) && (e.scrollWidth > e.clientWidth + 3 || e.scrollHeight > e.clientHeight + 4) && textOut(e)) out.cut.push(name(e) + ' "' + e.textContent.trim().slice(0, 40) + '"');
     const r = e.getBoundingClientRect();
     if ((r.right > w + 2 || r.left < -2) && s.position !== 'fixed' && !e.closest('[aria-hidden=true]') && !inScroller(e)) out.cut.push('outside: ' + name(e) + ' "' + e.textContent.trim().slice(0, 30) + '"');
   }
