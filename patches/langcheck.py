@@ -25,7 +25,7 @@ for s, enpre in SITES.items():
     paths = set()
     for u in urls:
         p = re.sub(r'^https?://[^/]+', '', u)
-        p = re.sub(r'^/(en|' + '|'.join(LANGS) + r')(?=/|$)', '', p)
+        p = re.sub(r'^/[a-z]{2}(?:-[a-z]{2})?(?=/|$)', '', p)
         if re.search(r'/(blog|articles|guides|insights|news)/[^/]+', p): paths.add(p)
     sample = random.sample(sorted(paths), min(3, len(paths)))
     bad = collections.Counter(); ex = {}
