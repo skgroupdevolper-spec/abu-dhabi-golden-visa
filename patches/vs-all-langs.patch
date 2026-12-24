@@ -1,0 +1,43 @@
+diff --git a/src/lib/i18n/jobs.ts b/src/lib/i18n/jobs.ts
+index bf56ab7..3c365ae 100644
+--- a/src/lib/i18n/jobs.ts
++++ b/src/lib/i18n/jobs.ts
+@@ -23,7 +23,9 @@ const Q: QueueState = (g.__rgvQueue ??= { queue: [], keys: new Set(), running: f
+ 
+ export async function targetLocales() {
+   const cfg = await getSetting('translation');
+-  return TRANSLATED_LOCALES.filter((l) => cfg.enabled.includes(l));
++  // every language of the website is translated (the list chosen at the first setup only had 8 or 9)
++  void cfg;
++  return TRANSLATED_LOCALES;
+ }
+ 
+ export function queueStatus() {
+diff --git a/src/lib/seo.ts b/src/lib/seo.ts
+index 728553c..a28e1e8 100644
+--- a/src/lib/seo.ts
++++ b/src/lib/seo.ts
+@@ -37,7 +37,9 @@ export function absUrl(pathOrUrl?: string | null) {
+ /** Languages switched on in Admin → Languages */
+ export async function enabledLocales(): Promise<string[]> {
+   const cfg = await getSetting('translation');
+-  const list = LOCALES.map((l) => l.code).filter((c) => c === DEFAULT_LOCALE || cfg.enabled.includes(c));
++  // every language of the website is on (the list chosen at the first setup only had 8 or 9)
++  void cfg;
++  const list = LOCALES.map((l) => l.code);
+   return list.length ? list : [DEFAULT_LOCALE];
+ }
+ 
+diff --git a/src/lib/vs/autopost.ts b/src/lib/vs/autopost.ts
+index 0d19b99..b2bc1dd 100644
+--- a/src/lib/vs/autopost.ts
++++ b/src/lib/vs/autopost.ts
+@@ -116,6 +116,8 @@ export async function translateAllPosts() {
+   allRunning = true;
+   try {
+     const posts = await getVs('vs.posts');
++    const todo = posts.filter((p) => p.published && !LANG_LIST.every((l) => p.tr?.[l] && !sameAsEnglish(p, l)));
++    if (todo.length) console.log(`[posts] translating ${todo.length} posts into missing languages`);
+     for (const p of posts) {
+       if (!p.published) continue;
+       if (LANG_LIST.every((l) => p.tr?.[l] && !sameAsEnglish(p, l))) continue;
