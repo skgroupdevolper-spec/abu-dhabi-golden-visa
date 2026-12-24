@@ -1,0 +1,14 @@
+--- a/src/lib/vs/render.ts
++++ b/src/lib/vs/render.ts
+@@ -37,7 +37,10 @@
+  *  with its other languages (hreflang), so search engines find and index all of them. */
+ function sitemapAllLangs(xml: string) {
+   const base = 'https://visit-saudi.ae';
+-  const langs = LANG_LIST.filter((l) => Object.keys(loadLangMap(l)).length > 200);
++  // only languages translated almost fully (a language still filling is not listed yet, so no half-English pages are indexed)
++  const sizes = LANG_LIST.map((l) => Object.keys(loadLangMap(l)).length);
++  const full = Math.max(...sizes, 1);
++  const langs = LANG_LIST.filter((l, i) => sizes[i] >= full * 0.85);
+   const paths = [...new Set([...xml.matchAll(/<loc>\s*https?:\/\/[^/<]+([^<]*?)\s*<\/loc>/g)].map((m) => m[1] || '/'))].filter((pp) => !LANG_RE.test(pp));
+   const at = (l: string, pp: string) => base + (l === 'en' ? '' : '/' + l) + (pp === '/' && l !== 'en' ? '' : pp);
+   const urls = paths.map((pp) => {
