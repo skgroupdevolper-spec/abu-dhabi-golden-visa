@@ -1,0 +1,15 @@
+--- a/src/lib/vs/render.ts
++++ b/src/lib/vs/render.ts
+@@ -345,5 +345,12 @@
+     const v = (await src.visual())[p];
+     if (v) page = applyVisual(page, v, reqLang || 'en');
+   }
++  // every language page says its own language and direction (pages made in the admin were built as English pages)
++  if (reqLang) page = page.replace(/<html\b[^>]*>/i, (tag) => {
++    let t = /\blang="/i.test(tag) ? tag.replace(/\blang="[^"]*"/i, 'lang="' + reqLang + '"') : tag.replace(/^<html/i, '<html lang="' + reqLang + '"');
++    const dir = RTL[reqLang as string] ? 'rtl' : 'ltr';
++    t = /\bdir="/i.test(t) ? t.replace(/\bdir="[^"]*"/i, 'dir="' + dir + '"') : t.replace(/^<html/i, '<html dir="' + dir + '"');
++    return t;
++  });
+   return { kind: 'html', status: 200, body: page };
+ }
