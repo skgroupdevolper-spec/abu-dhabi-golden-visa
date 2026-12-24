@@ -10,7 +10,7 @@ import { NewPageForm } from '@/components/dash/NewPageForm';
 import { LOCALES } from '@/lib/i18n';
 import { deleteCustomPage, duplicatePage } from '../../content-actions';
 
-const FLAG: Record<string, string> = { en: 'GB', ar: 'AE', ru: 'RU', tr: 'TR', zh: 'CN', fr: 'FR', de: 'DE', it: 'IT', es: 'ES', ro: 'RO', pt: 'PT', at: 'AT', pl: 'PL', hu: 'HU', hr: 'HR', sk: 'SK', cs: 'CZ', hi: 'IN', id: 'ID', ur: 'PK' };
+const FLAG: Record<string, string> = { en: 'GB', ar: 'AE', ru: 'RU', tr: 'TR', zh: 'CN', fr: 'FR', de: 'DE', it: 'IT', es: 'ES', ro: 'RO', pt: 'PT', at: 'AT', pl: 'PL', hu: 'HU', hr: 'HR', sk: 'SK', cs: 'CZ', hi: 'IN', id: 'ID', ur: 'PK', fa: 'IR', nl: 'NL', ja: 'JP', ko: 'KR', bn: 'BD', uk: 'UA', kk: 'KZ' };
 
 export const metadata: Metadata = { title: 'Pages & builder' };
 

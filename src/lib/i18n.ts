@@ -1,8 +1,9 @@
-// The 20 website languages. English is the default and has no URL prefix (/golden-visa/);
+// The 27 website languages (Brightlink's 20 plus Romanian, Austrian German, Hungarian, Croatian, Slovak, Czech). English is the default and has no URL prefix (/golden-visa/);
 // every other language lives under its own prefix (/ar/golden-visa/).
 export type Locale =
   | 'en' | 'ar' | 'ru' | 'tr' | 'zh' | 'fr' | 'de' | 'it' | 'es' | 'ro'
-  | 'pt' | 'at' | 'pl' | 'hu' | 'hr' | 'sk' | 'cs' | 'hi' | 'id' | 'ur';
+  | 'pt' | 'at' | 'pl' | 'hu' | 'hr' | 'sk' | 'cs' | 'hi' | 'id' | 'ur'
+  | 'fa' | 'nl' | 'ja' | 'ko' | 'bn' | 'uk' | 'kk';
 
 export type LocaleInfo = { code: Locale; name: string; native: string; htmlLang: string; dir: 'ltr' | 'rtl' };
 
@@ -27,6 +28,13 @@ export const LOCALES: LocaleInfo[] = [
   { code: 'hi', name: 'Hindi', native: 'हिन्दी', htmlLang: 'hi', dir: 'ltr' },
   { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', htmlLang: 'id', dir: 'ltr' },
   { code: 'ur', name: 'Urdu', native: 'اردو', htmlLang: 'ur', dir: 'rtl' },
+  { code: 'fa', name: 'Persian', native: 'فارسی', htmlLang: 'fa', dir: 'rtl' },
+  { code: 'nl', name: 'Dutch', native: 'Nederlands', htmlLang: 'nl', dir: 'ltr' },
+  { code: 'ja', name: 'Japanese', native: '日本語', htmlLang: 'ja', dir: 'ltr' },
+  { code: 'ko', name: 'Korean', native: '한국어', htmlLang: 'ko', dir: 'ltr' },
+  { code: 'bn', name: 'Bengali', native: 'বাংলা', htmlLang: 'bn', dir: 'ltr' },
+  { code: 'uk', name: 'Ukrainian', native: 'Українська', htmlLang: 'uk', dir: 'ltr' },
+  { code: 'kk', name: 'Kazakh', native: 'Қазақша', htmlLang: 'kk', dir: 'ltr' },
 ];
 
 export const DEFAULT_LOCALE: Locale = 'en';
