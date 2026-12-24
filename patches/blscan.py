@@ -58,9 +58,11 @@ print(f'{SITE}: {len(urls)} in sitemap, {len(pick)} to check ({",".join(LANGS)};
 JS = r'''(w) => {
   const out = { sw: document.scrollingElement.scrollWidth, over: [], cut: [], img: [], tiny: 0 };
   const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'; };
+  // inside a box that scrolls sideways or clips on purpose (carousel, wide table, tab strip): not a fault
+  const inScroller = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p); if (/auto|scroll|hidden|clip/.test(ps.overflowX)) return true; } return false; };
   const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
   if (out.sw > w + 2) {
-    const all = [...document.querySelectorAll('body *')].filter((e) => vis(e) && getComputedStyle(e).position !== 'fixed' && (e.getBoundingClientRect().right > w + 2 || e.getBoundingClientRect().left < -2));
+    const all = [...document.querySelectorAll('body *')].filter((e) => vis(e) && getComputedStyle(e).position !== 'fixed' && (e.getBoundingClientRect().right > w + 2 || e.getBoundingClientRect().left < -2) && !inScroller(e));
     out.over = all.filter((e, i, a) => !a.some((o) => o !== e && o.contains(e))).slice(0, 4).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().left) + '..' + Math.round(e.getBoundingClientRect().right));
   }
   // cut text: a heading, button, link or label whose words do not fit in its box (hidden overflow)
@@ -70,7 +72,7 @@ JS = r'''(w) => {
     const hidden = /hidden|clip/.test(s.overflow + s.overflowX + s.overflowY);
     if (hidden && s.textOverflow !== 'ellipsis' && !(+s.webkitLineClamp > 0) && (e.scrollWidth > e.clientWidth + 3 || e.scrollHeight > e.clientHeight + 4)) out.cut.push(name(e) + ' "' + e.textContent.trim().slice(0, 40) + '"');
     const r = e.getBoundingClientRect();
-    if (r.right > w + 2 && s.position !== 'fixed' && !e.closest('[aria-hidden=true]')) out.cut.push('outside: ' + name(e) + ' "' + e.textContent.trim().slice(0, 30) + '"');
+    if ((r.right > w + 2 || r.left < -2) && s.position !== 'fixed' && !e.closest('[aria-hidden=true]') && !inScroller(e)) out.cut.push('outside: ' + name(e) + ' "' + e.textContent.trim().slice(0, 30) + '"');
   }
   out.cut = [...new Set(out.cut)].slice(0, 6);
   for (const i of document.querySelectorAll('img')) if (i.complete && i.naturalWidth === 0 && vis(i) && i.getAttribute('src') && !i.src.startsWith('data:')) out.img.push(i.currentSrc || i.src);
