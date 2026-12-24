@@ -66,15 +66,17 @@ JS = r'''(w) => {
     out.over = all.filter((e, i, a) => !a.some((o) => o !== e && o.contains(e))).slice(0, 4).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().left) + '..' + Math.round(e.getBoundingClientRect().right));
   }
   // the words themselves stick out of the box (a decorative shine layer sliding past the edge is not cut text)
-  const textOut = (e) => { const b = e.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(e); for (const t of rg.getClientRects()) { if (t.width < 1) continue; if (t.left < b.left - 2 || t.right > b.right + 2 || t.top < b.top - 2 || t.bottom > b.bottom + 2) return true; } return false; };
+  const textOut = (e) => { const b = e.getBoundingClientRect(); if (b.width < 3 || b.height < 3) return false; const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (!n.nodeValue.trim()) continue; let hid = false; for (let q = n.parentElement; q && q !== e.parentElement; q = q.parentElement) { const qs = getComputedStyle(q); if (+qs.opacity === 0 || qs.visibility === 'hidden' || q.getBoundingClientRect().width < 1) { hid = true; break; } } if (hid) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const t of rg.getClientRects()) { if (t.width < 1) continue; if (t.left < b.left - 2 || t.right > b.right + 2 || t.top < b.top - 2 || t.bottom > b.bottom + 2) return true; } } return false; };
+  const moving = (e) => [e, ...e.querySelectorAll('*')].slice(0, 40).some((k) => getComputedStyle(k).animationName !== 'none');
+  const fixedAnc = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false; };
   // cut text: a heading, button, link or label whose words do not fit in its box (hidden overflow)
   for (const e of document.querySelectorAll('h1,h2,h3,h4,button,a,label,.btn,nav li,th,td,p')) {
     if (!vis(e) || !e.textContent.trim()) continue;
     const s = getComputedStyle(e);
     const hidden = /hidden|clip/.test(s.overflow + s.overflowX + s.overflowY);
-    if (hidden && s.textOverflow !== 'ellipsis' && !(+s.webkitLineClamp > 0) && (e.scrollWidth > e.clientWidth + 3 || e.scrollHeight > e.clientHeight + 4) && textOut(e)) out.cut.push(name(e) + ' "' + e.textContent.trim().slice(0, 40) + '"');
+    if (hidden && s.textOverflow !== 'ellipsis' && !(+s.webkitLineClamp > 0) && (e.scrollWidth > e.clientWidth + 3 || e.scrollHeight > e.clientHeight + 4) && textOut(e) && !moving(e)) out.cut.push(name(e) + ' "' + e.textContent.trim().slice(0, 40) + '"');
     const r = e.getBoundingClientRect();
-    if ((r.right > w + 2 || r.left < -2) && s.position !== 'fixed' && !e.closest('[aria-hidden=true]') && !inScroller(e)) out.cut.push('outside: ' + name(e) + ' "' + e.textContent.trim().slice(0, 30) + '"');
+    if ((r.right > w + 2 || r.left < -2) && s.position !== 'fixed' && !e.closest('[aria-hidden=true]') && !inScroller(e) && !fixedAnc(e)) out.cut.push('outside: ' + name(e) + ' "' + e.textContent.trim().slice(0, 30) + '"');
   }
   out.cut = [...new Set(out.cut)].slice(0, 6);
   for (const i of document.querySelectorAll('img')) if (i.complete && i.naturalWidth === 0 && vis(i) && i.getAttribute('src') && !i.src.startsWith('data:')) out.img.push(i.currentSrc || i.src);
