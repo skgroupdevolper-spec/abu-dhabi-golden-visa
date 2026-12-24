@@ -264,7 +264,7 @@ export async function translateInterface(_: St): Promise<St> {
   if (!(await (await import('@/lib/server/mt')).engineReady())) return { error: 'The chosen translation engine needs a key. Choose Google (free) on this page.' };
   const { translateUi } = await import('@/lib/server/translate');
   const on = (await getSite()).languages;
-  const langs = LOCALES.filter((l) => l.code !== 'en' && (!on?.length || on.includes(l.code))).map((l) => l.code);
+  const langs = LOCALES.filter((l) => l.code !== 'en' && on !== null).map((l) => l.code);
   void translateUi(langs).then(() => revalidatePath('/', 'layout')).catch(() => {});
   return { ok: `Translating menus, buttons and widgets into ${langs.length} languages in the background. Refresh in a few minutes.` };
 }

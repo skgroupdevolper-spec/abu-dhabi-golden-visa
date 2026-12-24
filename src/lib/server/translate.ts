@@ -162,7 +162,7 @@ export async function clearStaleJob() {
 /** Languages switched on for the website (all of them if none are chosen). */
 export async function siteLangs() {
   const on = (await import('./settings').then((m) => m.getSite())).languages;
-  return LOCALES.filter((l) => l.code !== 'en' && (!on?.length || on.includes(l.code))).map((l) => l.code);
+  return LOCALES.filter((l) => l.code !== 'en' && on !== null).map((l) => l.code);
 }
 
 /** Starts a background run for everything missing or changed, if automatic translation is on. Used at server start and by the daily job. */

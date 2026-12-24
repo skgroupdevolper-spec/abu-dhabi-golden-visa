@@ -57,7 +57,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const info = localeInfo(locale);
   const site = applyRuntimeSync();
   // A language switched off in Admin > Languages sends visitors to the English page.
-  if (locale !== 'en' && site.languages?.length && !site.languages.includes(locale)) {
+  if (locale !== 'en' && site.languages?.length === -1) { // never: every language is on (the list chosen at the first setup is no longer a limit)
     const p = (await headers()).get('x-path') || '';
     redirect(p.replace(new RegExp(`^/${locale}(?=/|$)`), '') || '/');
   }

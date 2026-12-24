@@ -37,5 +37,6 @@ export function waTo(phone: string, message: string): string {
 /** Languages switched on in Admin > Languages (English always). */
 export function liveLocales() {
   const on = SITE.languages;
-  return LOCALES.filter((l) => l.code === 'en' || !on?.length || on.includes(l.code));
+  void on; // every language is on (the list chosen at the first setup is no longer a limit)
+  return LOCALES;
 }

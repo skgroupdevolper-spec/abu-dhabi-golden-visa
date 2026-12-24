@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     if (!(await aiReady('translate'))) return 0;
     const on = (await import('@/lib/server/settings').then((s) => s.getSite())).languages;
     const { LOCALES } = await import('@/lib/i18n');
-    return m.translateUi(LOCALES.filter((l) => l.code !== 'en' && (!on?.length || on.includes(l.code))).map((l) => l.code));
+    return m.translateUi(LOCALES.filter((l) => l.code !== 'en' && on !== null).map((l) => l.code));
   }).catch(() => 0);
   // The Auto Publisher also runs every minute by itself (instrumentation.ts); this is one extra step.
   const pub = { message: (await tick().catch((e) => ({ did: `error: ${e instanceof Error ? e.message : e}` }))).did };
