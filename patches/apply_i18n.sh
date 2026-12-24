@@ -7,10 +7,12 @@ B=/var/www/brightlink.ae; OB=$(stat -c %U $B)
 rm -rf /tmp/tri && mkdir -p /tmp/tri
 sudo -u $OB git -C $B fetch -q origin main
 sudo -u $OB git -C $B archive FETCH_HEAD $SRC | tar -x -C /tmp/tri
+# the English texts (for the progress of each language): STR=<path in the repo>
+if [ -n "$STR" ]; then sudo -u $OB git -C $B show FETCH_HEAD:$STR > /tmp/tri_strings.json; chmod 644 /tmp/tri_strings.json; fi
 chmod -R a+rX /tmp/tri
 OS=$(stat -c %U $SITE)
 sudo -u $OS mkdir -p $SITE/site/i18n
-sudo -u $OS python3 /tmp/merge_i18n.py /tmp/tri/$SRC $SITE/site/i18n
+sudo -u $OS python3 /usr/local/bin/merge_i18n.py /tmp/tri/$SRC $SITE/site/i18n
 if [ $# -gt 0 ]; then
   sudo -u $OS python3 - "$SITE/site/i18n" "$@" <<'P'
 import json, os, sys
