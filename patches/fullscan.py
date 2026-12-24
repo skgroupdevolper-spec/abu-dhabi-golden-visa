@@ -89,7 +89,7 @@ summary = []
 for site in SITES:
     base = 'https://' + site
     urls = sitemap_urls(base)
-    if len(urls) > 6000: urls = random.sample(urls, 6000)
+    if len(urls) > 3000: urls = random.sample(urls, 3000)
     with ThreadPoolExecutor(8) as ex: res = list(ex.map(check, urls))
     ok = [r for r in res if r.get('c') == 200]
     sample = random.sample(ok, min(60, len(ok)))
