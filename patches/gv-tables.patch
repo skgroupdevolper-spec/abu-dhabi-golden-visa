@@ -1,0 +1,12 @@
+diff --git a/src/app/globals.css b/src/app/globals.css
+index b48d6eb..32fba38 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -385,6 +385,7 @@ p { text-wrap: pretty; }
+ .rte img { border-radius: 18px; max-width: 100%; height: auto; }
+ .rte table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+ .rte th, .rte td { border: 1px solid #ece7da; padding: 0.7rem 0.9rem; text-align: start; }
++@media (min-width: 641px) and (max-width: 1100px) { .rte table, .rte table.rte-stack { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } }
+ .rte th { background: var(--brand-sand); color: #0b0b0c; font-weight: 600; }
+ .rte hr { border: 0; border-top: 1px solid var(--line); }
+ .rte .quick-answer { padding: 1.1rem 1.25rem; border-radius: 18px; background: linear-gradient(145deg, #fffaf0, #fbf3df); border: 1px solid color-mix(in oklab, var(--brand-gold) 28%, transparent); }
