@@ -751,7 +751,7 @@ html[dir='rtl'] .mt-list .mt-arrow { transform: rotate(90deg); }
 @media (max-width: 860px) { .bk-it { grid-template-columns: minmax(0, 1fr); } .bk-it.left > div:first-child { order: 0; } }
 .bk-cards { display: grid; gap: 16px; }
 .bk-cards.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bk-cards.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bk-cards.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 980px) { .bk-cards.c3, .bk-cards.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .bk-cards.c3, .bk-cards.c4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } }
 @media (max-width: 620px) { .bk-cards.c2, .bk-cards.c3, .bk-cards.c4 { grid-template-columns: minmax(0, 1fr); } }
 .bk-card-img { width: calc(100% + 56px); max-width: none; margin: -28px -28px 6px; aspect-ratio: 16 / 9; object-fit: cover; }
 .bk-cta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
@@ -1074,7 +1074,7 @@ a:hover .si-check, button:hover .si-check, .card:hover .si-check { animation: ic
 .fs-cta .btn { width: 100%; justify-content: center; }
 .fs-cta .btn-glass { border: 1px solid var(--line); }
 .facts-strip .fnote { margin: 8px 6px 0; font-size: 12px; color: var(--navy-soft); }
-@media (max-width: 900px) { .fs-in { flex-direction: column; } .fs-cta { flex-direction: row; min-width: 0; } .facts-strip { margin-top: 8px; } }
+@media (max-width: 900px) { .fs-in { flex-direction: column; } .fs-cta { flex-direction: row; flex-wrap: wrap; min-width: 0; } .fs-cta .btn { flex: 1 0 auto; width: auto; } .facts-strip { margin-top: 8px; } }
 @media (max-width: 520px) { .fs-cta { flex-direction: column; } .fs-tiles { grid-template-columns: 1fr 1fr; } }
 
 /* Scroll ticks: items light up one by one (Motion.tsx adds .sk, then .on) */
