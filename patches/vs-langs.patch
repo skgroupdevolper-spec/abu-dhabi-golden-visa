@@ -1,0 +1,79 @@
+diff --git a/src/lib/i18n/config.ts b/src/lib/i18n/config.ts
+index 5533f09..97082b4 100644
+--- a/src/lib/i18n/config.ts
++++ b/src/lib/i18n/config.ts
+@@ -3,7 +3,7 @@
+ 
+ export type Locale =
+   | 'en' | 'ar' | 'ru' | 'tr' | 'zh' | 'fr' | 'de' | 'it' | 'es' | 'ro' | 'pt' | 'at'
+-  | 'pl' | 'hu' | 'hr' | 'sk' | 'cs' | 'hi' | 'id' | 'ur';
++  | 'pl' | 'hu' | 'hr' | 'sk' | 'cs' | 'hi' | 'id' | 'ur' | 'fa' | 'nl' | 'ja' | 'ko' | 'bn' | 'uk' | 'kk';
+ 
+ export const LOCALES: { code: Locale; name: string; native: string; dir: 'ltr' | 'rtl'; flag: string; google: string; deepl?: string; htmlLang: string }[] = [
+   { code: 'en', name: 'English', native: 'English', dir: 'ltr', flag: '🇬🇧', google: 'en', deepl: 'EN-GB', htmlLang: 'en' },
+@@ -27,6 +27,13 @@ export const LOCALES: { code: Locale; name: string; native: string; dir: 'ltr' |
+   { code: 'hi', name: 'Hindi', native: 'हिन्दी', dir: 'ltr', flag: '🇮🇳', google: 'hi', htmlLang: 'hi' },
+   { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia', dir: 'ltr', flag: '🇮🇩', google: 'id', deepl: 'ID', htmlLang: 'id' },
+   { code: 'ur', name: 'Urdu', native: 'اردو', dir: 'rtl', flag: '🇵🇰', google: 'ur', htmlLang: 'ur' },
++  { code: 'fa', name: 'Persian', native: 'فارسی', dir: 'rtl', flag: '🇮🇷', google: 'fa', htmlLang: 'fa' },
++  { code: 'nl', name: 'Dutch', native: 'Nederlands', dir: 'ltr', flag: '🇳🇱', google: 'nl', deepl: 'NL', htmlLang: 'nl' },
++  { code: 'ja', name: 'Japanese', native: '日本語', dir: 'ltr', flag: '🇯🇵', google: 'ja', deepl: 'JA', htmlLang: 'ja' },
++  { code: 'ko', name: 'Korean', native: '한국어', dir: 'ltr', flag: '🇰🇷', google: 'ko', deepl: 'KO', htmlLang: 'ko' },
++  { code: 'bn', name: 'Bengali', native: 'বাংলা', dir: 'ltr', flag: '🇧🇩', google: 'bn', htmlLang: 'bn' },
++  { code: 'uk', name: 'Ukrainian', native: 'Українська', dir: 'ltr', flag: '🇺🇦', google: 'uk', deepl: 'UK', htmlLang: 'uk' },
++  { code: 'kk', name: 'Kazakh', native: 'Қазақша', dir: 'ltr', flag: '🇰🇿', google: 'kk', htmlLang: 'kk' },
+ ];
+ 
+ export const DEFAULT_LOCALE: Locale = 'en';
+diff --git a/src/lib/vs/autopost.ts b/src/lib/vs/autopost.ts
+index 03855b5..0d19b99 100644
+--- a/src/lib/vs/autopost.ts
++++ b/src/lib/vs/autopost.ts
+@@ -73,6 +73,13 @@ export async function unmirrorAutoPost(autoId: string) {
+ 
+ const running = new Set<string>();
+ /** Translates a post into every language that has no translation yet (one language after another) */
++/** A "translation" that is still the English text (made while a language was missing from the language list)
++    counts as missing, so it is translated again. */
++function sameAsEnglish(p: VsPost, lang: string) {
++  const t = p.tr?.[lang];
++  return !!t && lang !== 'en' && (t.title || '') === (p.title || '') && (t.excerpt || '') === (p.excerpt || '');
++}
++
+ export async function translatePostInBackground(slug: string) {
+   if (running.has(slug)) return;
+   if (await engineProblem()) return; // no engine: the post shows in English until one is chosen
+@@ -82,7 +89,7 @@ export async function translatePostInBackground(slug: string) {
+       const posts = await getVs('vs.posts');
+       const p = posts.find((x) => x.slug === slug);
+       if (!p) return;
+-      if (p.tr?.[lang]) continue;
++      if (p.tr?.[lang] && !sameAsEnglish(p, lang)) continue;
+       try {
+         const t = await translateFields({ title: p.title, cat: p.cat, excerpt: p.excerpt, body: p.body, html: p.html }, lang);
+         const fresh = await getVs('vs.posts');
+@@ -111,7 +118,7 @@ export async function translateAllPosts() {
+     const posts = await getVs('vs.posts');
+     for (const p of posts) {
+       if (!p.published) continue;
+-      if (LANG_LIST.every((l) => p.tr?.[l])) continue;
++      if (LANG_LIST.every((l) => p.tr?.[l] && !sameAsEnglish(p, l))) continue;
+       await translatePostInBackground(p.slug);
+     }
+   } catch (e) {
+diff --git a/src/lib/vs/render.ts b/src/lib/vs/render.ts
+index 25dfc13..2b95325 100644
+--- a/src/lib/vs/render.ts
++++ b/src/lib/vs/render.ts
+@@ -10,9 +10,9 @@ import { buildHtmlPage, buildPost, buildSimplePage, emptyExtra, injectPostCards,
+ 
+ export const SITE_ROOT = path.join(process.cwd(), 'site', 'public');
+ export const I18N_DIR = path.join(process.cwd(), 'site', 'i18n');
+-export const LANG_LIST = ['ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh', 'ur', 'hi', 'it', 'ro', 'pt', 'pl', 'hu', 'hr', 'sk', 'cs', 'id'];
++export const LANG_LIST = ['ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh', 'ur', 'hi', 'it', 'ro', 'pt', 'pl', 'hu', 'hr', 'sk', 'cs', 'id', 'fa', 'nl', 'ja', 'ko', 'bn', 'uk', 'kk'];
+ export const LANG_RE = new RegExp('^\\/(' + LANG_LIST.join('|') + ')(\\/(.*))?$');
+-const RTL: Record<string, 1> = { ar: 1, ur: 1 };
++const RTL: Record<string, 1> = { ar: 1, ur: 1, fa: 1 };
+ export const NOT_FOUND_HTML = "<h1 style='font-family:sans-serif'>Page not found</h1><p><a href='/'>Visit Saudi - home</a></p>";
+ 
+ export type Edits = Record<string, Record<string, string>>; // lang -> source text -> replacement
