@@ -19,7 +19,16 @@ export async function GET(req: NextRequest) {
   const cfg = await getBlock<ChatbotCfg>('chatbot', CB0);
   const lang = req.nextUrl.searchParams.get('lang') || 'en';
   const enabled = site.features.chatbot && (await aiReady());
-  return NextResponse.json({ enabled, name: cfg.name, greeting: cfg.greeting[lang] || cfg.greeting.en || CB0.greeting.en, position: cfg.position, handover: cfg.handover, whatsapp: site.whatsapp });
+  // the assistant's name and the WhatsApp line in the visitor's language (cached translations; English if not ready in 2.5 s)
+  let name = cfg.name, handover = cfg.handover;
+  if (lang !== 'en' && /^[a-z]{2}$/.test(lang)) {
+    try {
+      const { translateTexts } = await import('@/lib/server/mt');
+      const m = await Promise.race([translateTexts(lang, [name, handover].filter(Boolean)), new Promise<Record<string, string>>((r) => setTimeout(() => r({}), 2500))]);
+      name = m[name] || name; handover = (handover && m[handover]) || handover;
+    } catch { /* English */ }
+  }
+  return NextResponse.json({ enabled, name, greeting: cfg.greeting[lang] || cfg.greeting.en || CB0.greeting.en, position: cfg.position, handover, whatsapp: site.whatsapp });
 }
 
 export async function POST(req: NextRequest) {
