@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "fails": [],
+  "warns": [],
+  "stats": {
+    "sitemapUrls": 3159,
+    "sitemapLanguages": "ar at bn cs de en es fa fr hi hr hu id it ja kk ko nl pl pt ro ru sk tr uk ur zh",
+    "sitemapOk": 3159,
+    "visitorPages": 80,
+    "currency": {
+      "before": {
+        "aed": 16,
+        "inr": 0
+      },
+      "after": {
+        "aed": 0,
+        "inr": 16
+      }
+    },
+    "adminSections": 64
+  }
+}
