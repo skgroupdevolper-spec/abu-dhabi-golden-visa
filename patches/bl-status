@@ -1,0 +1,18 @@
+#!/bin/bash
+# bl-status: one look at every website. Changes nothing.
+CONF=/usr/local/etc/bl-sites.conf
+ok() { case "$1" in 2??|3??) return 0;; *) return 1;; esac; }
+printf '%-30s %-8s %-9s %-8s %s\n' WEBSITE ANSWER APP MEMORY SPEED
+grep -v '^#' "$CONF" | while IFS='|' read -r name user app dir url; do
+  [ -z "$name" ] && continue
+  st=$(sudo -u "$user" pm2 jlist 2>/dev/null | python3 -c "
+import json,sys
+for p in json.load(sys.stdin):
+  if p['name']=='$app': print(p['pm2_env']['status'], str(p['monit']['memory']//1048576)+'MB'); break
+else: print('MISSING -')" 2>/dev/null)
+  if [ "$url" = "-" ]; then c='-'; t='-'; else r=$(curl -s -o /dev/null -m 20 -w '%{http_code} %{time_total}' "$url"); c=${r% *}; t=${r#* }s; fi
+  mark=OK; { [ "$c" != '-' ] && ! ok "$c"; } && mark=DOWN; [ "${st%% *}" != online ] && mark=DOWN
+  printf '%-30s %-8s %-9s %-8s %-8s %s\n' "$name" "$c" "${st%% *}" "${st##* }" "$t" "$mark"
+done
+echo
+echo "nginx (web server): $(systemctl is-active nginx)    disk used: $(df -h / | awk 'NR==2{print $5" (free "$4")"}')    memory free: $(free -h | awk 'NR==2{print $7}')"

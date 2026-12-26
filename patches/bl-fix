@@ -1,0 +1,37 @@
+#!/bin/bash
+# bl-fix: brings back any website that is not answering. Touches ONLY what is down:
+#  - web server (nginx) stopped -> checks its settings, then starts it
+#  - an app missing after a reboot -> brings back that user's saved apps
+#  - an app stopped / not answering -> restarts only that app and waits until it answers
+# Never deletes anything. Everything it does is written to /var/log/bl-fix.log
+CONF=/usr/local/etc/bl-sites.conf
+LOG=/var/log/bl-fix.log
+say() { echo "$*"; echo "$(date -u '+%F %T') $*" >> "$LOG"; }
+ok() { case "$1" in 2??|3??) return 0;; *) return 1;; esac; }
+code() { curl -s -o /dev/null -m 20 -w '%{http_code}' "$1"; }
+fixed=0
+say "== bl-fix started"
+if [ "$(systemctl is-active nginx)" != active ]; then
+  say "web server (nginx) is not running"
+  if nginx -t >/dev/null 2>&1; then systemctl restart nginx && say "web server started"; else say "nginx settings have an error - NOT started. Run: nginx -t  (and send the message to your developer)"; fi
+fi
+grep -v '^#' "$CONF" | while IFS='|' read -r name user app dir url; do
+  [ -z "$name" ] && continue
+  status=$(sudo -u "$user" pm2 jlist 2>/dev/null | python3 -c "
+import json,sys
+print(next((p['pm2_env']['status'] for p in json.load(sys.stdin) if p['name']=='$app'),'missing'))" 2>/dev/null)
+  c='-'; [ "$url" != "-" ] && c=$(code "$url")
+  if [ "$status" = online ] && { [ "$c" = '-' ] || ok "$c"; }; then echo "OK    $name"; continue; fi
+  # one more try before touching anything (a page can be slow once)
+  if [ "$status" = online ] && [ "$url" != "-" ]; then sleep 5; c=$(code "$url"); ok "$c" && { echo "OK    $name"; continue; }; fi
+  say "DOWN  $name (app: $status, answer: $c)"
+  if [ "$status" = missing ]; then sudo -u "$user" pm2 resurrect >/dev/null 2>&1; say "      brought back $user's saved apps"; sleep 5; fi
+  status=$(sudo -u "$user" pm2 jlist 2>/dev/null | python3 -c "
+import json,sys
+print(next((p['pm2_env']['status'] for p in json.load(sys.stdin) if p['name']=='$app'),'missing'))" 2>/dev/null)
+  if [ "$status" = missing ]; then say "      $app is still missing - run: bl-deploy $dir"; continue; fi
+  sudo -u "$user" pm2 restart "$app" --update-env >/dev/null 2>&1 && say "      restarted $app"
+  for i in $(seq 1 30); do sleep 3; c='-'; [ "$url" != "-" ] && c=$(code "$url"); { [ "$c" = '-' ] || ok "$c"; } && break; done
+  if [ "$c" = '-' ] || ok "$c"; then say "      BACK  $name (answer $c)"; else say "      still not answering ($c) - next step: bl-deploy $dir"; fi
+done
+say "== bl-fix finished"
